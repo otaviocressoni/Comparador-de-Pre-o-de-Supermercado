@@ -52,7 +52,8 @@ def buscar(base: str, termo: str, regiao: str | None, inteligente: bool, qtd: in
     q = {"ft": termo, "_from": 0, "_to": min(qtd, 50) - 1}
     if regiao:
         q["regionId"] = regiao
-    return baixar_json(f"{base}/api/catalog_system/pub/products/search?{urllib.parse.urlencode(q)}")
+    return baixar_json(f"{base}/api/catalog_system/pub/products/search?"
+                       f"{urllib.parse.urlencode(q, quote_via=urllib.parse.quote)}")
 
 
 def coletar(base: str, cep: str, nome_regiao: str, regiao_fixa: str | None = None,
