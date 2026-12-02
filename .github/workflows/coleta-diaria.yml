@@ -1,0 +1,49 @@
+# Coleta automática de preços, toda madrugada (03:00 em Brasília).
+# O banco (precos.db) fica guardado no ramo "dados" do repositório.
+# Tempo estimado: ~45 min por noite, dentro dos 2.000 min/mês grátis do GitHub.
+name: Coleta diária de preços
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coleta-diaria
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Buscar o banco da última coleta
+        run: |
+          if git fetch --depth=1 origin dados; then
+            git show origin/dados:precos.db > precos.db
+          fi
+
+      - name: Coletar preços
+        run: python -m coleta.rodar precos.db
+
+      - name: Guardar o banco no ramo "dados"
+        if: always()
+        run: |
+          [ -f precos.db ] || exit 0
+          mkdir -p /tmp/dados && cp precos.db /tmp/dados/
+          cd /tmp/dados
+          git init -q -b dados
+          git config user.name "coleta-automatica"
+          git config user.email "coleta-automatica@users.noreply.github.com"
+          git add precos.db
+          git commit -q -m "Coleta de $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" dados
