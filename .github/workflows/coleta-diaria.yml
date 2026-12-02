@@ -35,6 +35,9 @@ jobs:
       - name: Coletar preços
         run: python -m coleta.rodar precos.db
 
+      - name: Juntar produtos iguais entre mercados
+        run: python -m coleta.equivalencia precos.db
+
       - name: Guardar o banco no ramo "dados"
         if: always()
         run: |
