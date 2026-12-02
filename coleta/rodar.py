@@ -8,10 +8,11 @@ import sys
 from . import banco
 from .mercados import atacadao, giga, tenda
 
+# Os mais rápidos primeiro, para o Tenda (o mais demorado) nunca deixar os outros sem coleta.
 MERCADOS = {
-    "tenda": lambda a: tenda.coletar(por_noite=a.tenda_por_noite),
-    "atacadao": lambda a: atacadao.coletar(),
     "giga": lambda a: giga.coletar(),
+    "atacadao": lambda a: atacadao.coletar(),
+    "tenda": lambda a: tenda.coletar(por_noite=a.tenda_por_noite),
 }
 
 
@@ -43,7 +44,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("banco", nargs="?", default="precos.db")
     ap.add_argument("--so", default=",".join(MERCADOS))
-    ap.add_argument("--tenda-por-noite", type=int, default=1500)
+    ap.add_argument("--tenda-por-noite", type=int, default=800)
     ap.add_argument("--limite", type=int, default=None, help="máximo de itens por mercado (testes)")
     a = ap.parse_args(argv)
     con = banco.abrir(a.banco)
@@ -52,10 +53,11 @@ def main(argv=None):
         try:
             ok, ruins = rodar(con, nome, MERCADOS[nome](a), a.limite)
         except Exception as e:  # noqa: BLE001 — um mercado fora do ar não para os outros
-            print(f"{nome}: falhou ({e})")
+            con.commit()
+            print(f"{nome}: falhou ({e})", flush=True)
             continue
         total_ok += ok
-        print(f"{nome}: {ok} preços, {ruins} falhas")
+        print(f"{nome}: {ok} preços, {ruins} falhas", flush=True)
     return 0 if total_ok else 1
 
 

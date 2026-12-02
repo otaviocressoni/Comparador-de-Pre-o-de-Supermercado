@@ -5,7 +5,7 @@ Respeitam o robots.txt de cada site e fazem pausas entre pedidos.
 
 | Rede | Fonte | Região do preço |
 |---|---|---|
-| Tenda | lista pública de produtos + página de cada produto (1.500 por noite, em rodízio) | padrão do site |
+| Tenda | lista pública de produtos + página de cada produto (800 por noite, em rodízio) | padrão do site |
 | Atacadão | busca pública da loja online, ~60 termos de mercado | Campinas (Jd. Yeda, Dom Pedro, Dunlop) |
 | Giga | busca pública da loja online, ~60 termos de mercado | Campinas se o site informar; senão padrão do site |
 | Assaí, Max | só encartes ou app | fora por enquanto |
