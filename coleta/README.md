@@ -1,17 +1,25 @@
 # Coleta automática de preços
 
-Protótipos que buscam preços em sites públicos de mercados, sem serviços pagos.
-Respeitam o robots.txt de cada site e fazem pausas entre requisições.
+Robôs que buscam preços em sites públicos de mercados, sem serviços pagos.
+Respeitam o robots.txt de cada site e fazem pausas entre pedidos.
 
-| Rede | Fonte | Situação |
+| Rede | Fonte | Região do preço |
 |---|---|---|
-| Tenda | sitemap de produtos + página de cada produto | funciona (100/100 na amostra); preço padrão do site, sem CEP |
-| Atacadão | busca pública da loja online, com a região do CEP | funciona com preço de Campinas e código de barras; site limita a velocidade |
-| Assaí | só encarte em imagem, com bloqueio anti-robô | fora por enquanto |
+| Tenda | lista pública de produtos + página de cada produto (1.500 por noite, em rodízio) | padrão do site |
+| Atacadão | busca pública da loja online, ~60 termos de mercado | Campinas (Jd. Yeda, Dom Pedro, Dunlop) |
+| Giga | busca pública da loja online, ~60 termos de mercado | Campinas se o site informar; senão padrão do site |
+| Assaí, Max | só encartes ou app | fora por enquanto |
 
-Uso:
+## Como roda
+
+- Todo dia às 03:00 (Brasília), o GitHub roda `.github/workflows/coleta-diaria.yml`.
+- O banco `precos.db` (SQLite) fica no ramo `dados` e guarda o histórico de preços por dia.
+- Também dá para rodar na hora pela aba Actions ("Run workflow").
+
+Rodar localmente:
 
 ```
-python3 coleta/coletor_tenda.py 100 precos_tenda.csv
-python3 coleta/coletor_atacadao.py 13010000 precos_atacadao.csv
+python3 -m coleta.rodar precos.db                 # todos
+python3 -m coleta.rodar teste.db --so giga --limite 20
+python3 -m unittest discover -s testes -t .       # testes
 ```
