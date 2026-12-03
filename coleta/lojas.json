@@ -1,0 +1,35 @@
+{
+  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps.",
+  "lojas": [
+    {
+      "id": "tenda-campinas-amoreiras",
+      "rede": "tenda",
+      "nome": "Tenda Atacado Amoreiras",
+      "endereco": "Rua Padre Bernardo da Silva, 1111 - Campinas, SP, 13030-710",
+      "lat": -22.92591,
+      "lng": -47.08051,
+      "horarios": [["08:00", "18:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["posição no mapa"]
+    },
+    {
+      "id": "giga-campinas-dom-pedro",
+      "rede": "giga",
+      "nome": "Giga Atacado Campinas",
+      "endereco": "Rodovia Dom Pedro I, km 139 - Jardim Santa Mônica, Campinas, SP",
+      "lat": -22.8490,
+      "lng": -47.0550,
+      "horarios": [["08:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["posição no mapa", "horário"]
+    },
+    {
+      "id": "atacadao-campinas-aurelia",
+      "rede": "atacadao",
+      "nome": "Atacadão Jardim Aurélia",
+      "endereco": "Av. Império do Sol Nascente, 100 - Jardim Aurélia, Campinas, SP, 13033-050",
+      "lat": -22.90797,
+      "lng": -47.09274,
+      "horarios": [["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"]],
+      "conferir": ["posição no mapa"]
+    }
+  ]
+}

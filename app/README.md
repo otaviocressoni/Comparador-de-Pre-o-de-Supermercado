@@ -1,0 +1,38 @@
+# Cotei (app Android)
+
+App que compara sua lista de compras entre os mercados perto de você.
+Feito com Expo (React Native): hoje sai para Android, e o mesmo código serve para iOS depois.
+
+## Como funciona
+
+1. **Lista**: a pessoa escreve a lista (um item por linha, ex.: `2 arroz 5kg`).
+2. **De onde você sai**: localização do celular ou endereço, e a distância máxima (1 a 10 km).
+3. **Resultado**: total por mercado (o mais barato em destaque), abas "Por produto" e "Por mercado",
+   e "Como chegar" abre o Google Maps.
+
+Sem login: a lista fica guardada no próprio celular.
+
+## De onde vêm os preços
+
+- A coleta noturna (pasta `coleta/`) gera `precos-app.json` no ramo `dados`.
+- O app já vem com uma cópia (`assets/dados/precos.json`), então funciona sem internet.
+- Quando houver um endereço público para o arquivo, ele vai em `URL_PRECOS` (`src/dados/fonte.ts`)
+  e o app baixa os preços novos ao abrir.
+- As lojas (endereço, posição e horário) ficam em `coleta/lojas.json`.
+
+## Regras da comparação (`src/logica/comparar.ts`)
+
+- Todas as palavras do item precisam aparecer no nome do produto.
+- "leite" prefere "Leite Integral" a "Doce de Leite" (o tipo de produto mais direto vence).
+- Sem tamanho digitado, usa o tamanho que mais mercados vendem, para comparar igual com igual.
+- Em cada mercado, pega o mais barato; usa o preço de atacado quando a quantidade alcança.
+- Só entram mercados no raio, com preços e abertos agora.
+
+## Comandos
+
+```
+npm install
+npm test            # testes da comparação
+npm run typecheck
+npx expo start      # abre no celular com o app Expo Go
+```

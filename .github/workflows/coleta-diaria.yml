@@ -38,15 +38,19 @@ jobs:
       - name: Juntar produtos iguais entre mercados
         run: python -m coleta.equivalencia precos.db
 
+      - name: Gerar o arquivo de preços do app
+        run: python -m coleta.exportar_app precos.db precos-app.json
+
       - name: Guardar o banco no ramo "dados"
         if: always()
         run: |
           [ -f precos.db ] || exit 0
           mkdir -p /tmp/dados && cp precos.db /tmp/dados/
+          if [ -f precos-app.json ]; then cp precos-app.json /tmp/dados/; fi
           cd /tmp/dados
           git init -q -b dados
           git config user.name "coleta-automatica"
           git config user.email "coleta-automatica@users.noreply.github.com"
-          git add precos.db
+          git add precos.db; if [ -f precos-app.json ]; then git add precos-app.json; fi
           git commit -q -m "Coleta de $(date -u +%F)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" dados
