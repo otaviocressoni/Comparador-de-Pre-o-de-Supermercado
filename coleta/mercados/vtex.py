@@ -65,9 +65,17 @@ def coletar(base: str, cep: str, nome_regiao: str, regiao_fixa: str | None = Non
         regiao = None
     rotulo = nome_regiao if regiao else "padrao-site"
     vistos = set()
+    bloqueios = 0
     for termo in TERMOS:
         try:
             produtos = buscar(base, termo, regiao, inteligente)
+            bloqueios = 0
+        except Limitado as e:
+            bloqueios += 1
+            yield rotulo, {"erro": f"{termo}: site pediu para parar ({e})"}
+            if bloqueios >= 2:
+                return  # o site está bloqueando: para hoje e tenta de novo amanhã
+            produtos = []
         except Exception as e:  # noqa: BLE001
             yield rotulo, {"erro": f"{termo}: {e}"}
             produtos = []

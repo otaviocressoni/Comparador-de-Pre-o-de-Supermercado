@@ -48,7 +48,7 @@ def ler_pagina(html: str) -> dict | None:
     }
 
 
-def coletar(por_noite: int = 1500):
+def coletar(por_noite: int = 800):
     """Gera (regiao, item) para cada produto coletado."""
     for url in urls_do_dia(por_noite):
         try:

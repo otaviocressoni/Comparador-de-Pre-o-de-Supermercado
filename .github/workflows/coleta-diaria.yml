@@ -1,6 +1,6 @@
 # Coleta automática de preços, toda madrugada (03:00 em Brasília).
 # O banco (precos.db) fica guardado no ramo "dados" do repositório.
-# Tempo estimado: ~45 min por noite, dentro dos 2.000 min/mês grátis do GitHub.
+# Tempo estimado: ~45 min por noite (Tenda: 800 produtos em rodízio), dentro dos 2.000 min/mês grátis do GitHub.
 name: Coleta diária de preços
 
 on:
@@ -33,7 +33,7 @@ jobs:
           fi
 
       - name: Coletar preços
-        run: python -m coleta.rodar precos.db
+        run: python -u -m coleta.rodar precos.db
 
       - name: Juntar produtos iguais entre mercados
         run: python -m coleta.equivalencia precos.db
