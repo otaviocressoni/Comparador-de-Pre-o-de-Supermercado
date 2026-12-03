@@ -7,7 +7,7 @@ import type { DadosPrecos } from './tipos';
 const EMBUTIDO: DadosPrecos = require('../../assets/dados/precos.json');
 
 /** Endereço do arquivo de preços atualizado todo dia. Vazio = usa só o embutido. */
-export const URL_PRECOS = '';
+export const URL_PRECOS = 'https://raw.githubusercontent.com/otaviocressoni/cotei-precos/main/precos-app.json';
 const CHAVE = 'cotei:precos';
 
 function maisNovo(a: DadosPrecos | null, b: DadosPrecos | null): DadosPrecos {

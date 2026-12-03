@@ -16,8 +16,8 @@ Sem login: a lista fica guardada no próprio celular.
 
 - A coleta noturna (pasta `coleta/`) gera `precos-app.json` no ramo `dados`.
 - O app já vem com uma cópia (`assets/dados/precos.json`), então funciona sem internet.
-- Quando houver um endereço público para o arquivo, ele vai em `URL_PRECOS` (`src/dados/fonte.ts`)
-  e o app baixa os preços novos ao abrir.
+- A coleta também publica o arquivo no repositório público `cotei-precos` (precisa do segredo
+  `PRECOS_TOKEN`). O app baixa dali (`URL_PRECOS` em `src/dados/fonte.ts`) ao abrir e guarda no celular.
 - As lojas (endereço, posição e horário) ficam em `coleta/lojas.json`.
 
 ## Regras da comparação (`src/logica/comparar.ts`)
