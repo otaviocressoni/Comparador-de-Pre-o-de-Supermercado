@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { acharItem, comparar, prepararProdutos } from '../src/logica/comparar.ts';
 import { abertaAgora, distanciaKm } from '../src/logica/local.ts';
+import { haQuantoTempo, MAX_RECENTES, registrarRecente } from '../src/logica/recentes.ts';
 import { etiquetaTamanho, lerLista, normalizar } from '../src/logica/texto.ts';
 import type { DadosPrecos, Loja } from '../src/dados/tipos.ts';
 
@@ -127,4 +128,24 @@ test('mapa: página tem o Leaflet embutido e os dados do ponto', async () => {
   assert.ok(!/<script src=/.test(h), 'não depende de script externo');
   assert.match(h, /"raio":5000/);
   assert.match(h, /tile\.openstreetmap\.org/);
+});
+
+test('mercados desmarcados ficam fora da comparação', () => {
+  const centro = { lat: -22.91, lng: -47.06 };
+  const r = comparar(lerLista('arroz 5kg'), dados, produtos, centro, 10, { excluir: ['a'] });
+  assert.deepEqual(r.lojas.map((l) => l.loja.id), ['b']);
+  assert.equal(r.itens[0].porRede.tenda, undefined);
+});
+
+test('recentes: mais novo no topo, sem repetir, "foi" não vira "buscou"', () => {
+  let l = registrarRecente([], 'a', 'foi', new Date('2026-12-01T12:00:00Z'));
+  l = registrarRecente(l, 'b', 'buscou', new Date('2026-12-02T12:00:00Z'));
+  l = registrarRecente(l, 'a', 'buscou', new Date('2026-12-03T12:00:00Z'));
+  assert.deepEqual(l.map((r) => [r.id, r.tipo]), [['a', 'foi'], ['b', 'buscou']]);
+  for (let i = 0; i < 10; i++) l = registrarRecente(l, `x${i}`, 'buscou');
+  assert.equal(l.length, MAX_RECENTES);
+  const agora = new Date('2026-12-04T15:00:00Z');
+  assert.equal(haQuantoTempo('2026-12-04T11:00:00Z', agora), 'hoje');
+  assert.equal(haQuantoTempo('2026-12-03T11:00:00Z', agora), 'ontem');
+  assert.equal(haQuantoTempo('2026-11-12T15:00:00Z', agora), 'em 12/11');
 });

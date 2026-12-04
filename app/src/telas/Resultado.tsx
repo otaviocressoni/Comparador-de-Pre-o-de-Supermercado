@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { Aviso, Cabecalho, Segmentos, Selo, s } from '../componentes';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Aviso, Cabecalho, Segmentos, Selo, s, Text } from '../componentes';
 import { quando } from '../dados/fonte';
-import { NOME_REDE, type DadosPrecos } from '../dados/tipos';
+import { NOME_REDE, type DadosPrecos, type Loja } from '../dados/tipos';
 import { km, reais, type Comparacao, type Escolha, type Modo, type ResultadoLoja } from '../logica/comparar';
 import { linkPrecoErrado } from '../logica/aviso';
 import type { Divisao } from '../logica/dividir';
-import { linkComoChegar } from '../logica/local';
 import { cor } from '../tema';
 
 const rede = (r: string) => NOME_REDE[r] ?? r;
 
-export default function Resultado({ dados, resultado, divisao, maxMercados, modo, setModo, voltar }: {
+export default function Resultado({ dados, resultado, divisao, maxMercados, modo, setModo, comoChegar, voltar }: {
   dados: DadosPrecos; resultado: Comparacao; divisao: Divisao | null; maxMercados: number;
-  modo: Modo; setModo: (m: Modo) => void; voltar: () => void;
+  modo: Modo; setModo: (m: Modo) => void; comoChegar: (l: Loja) => void; voltar: () => void;
 }) {
   const dividir = maxMercados > 1 && divisao != null;
   /** Em que rede cada item é comprado, quando a compra é dividida. */
@@ -52,10 +51,10 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
         ) : (
           <>
             {dividir ? (
-              <CartaoDivisao d={divisao} totalItens={itens.length} melhor={melhor} />
+              <CartaoDivisao d={divisao} totalItens={itens.length} melhor={melhor} comoChegar={comoChegar} />
             ) : (
               <Pressable
-                onPress={() => Linking.openURL(linkComoChegar(melhor.loja))}
+                onPress={() => comoChegar(melhor.loja)}
                 accessibilityRole="link"
                 accessibilityHint="Abre o caminho no Google Maps"
                 style={{ backgroundColor: cor.verde, borderRadius: 16, padding: 16, gap: 6 }}
@@ -98,7 +97,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
                   <Text style={[s.suave, { paddingHorizontal: 14, paddingTop: 10 }]}>Comprando tudo em um mercado só:</Text>
                 )}
                 {lojas.map((l, n) => (
-                  <LinhaLoja key={l.loja.id} l={l} n={n} total={itens.length} melhor={n === 0} />
+                  <LinhaLoja key={l.loja.id} l={l} n={n} total={itens.length} melhor={n === 0} comoChegar={comoChegar} />
                 ))}
               </View>
             )}
@@ -173,6 +172,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
                 atualizado={atualizado}
                 sel={lojaAberta}
                 setSel={setLojaAberta}
+                comoChegar={comoChegar}
               />
             )}
 
@@ -211,10 +211,12 @@ function Detalhes({ e, atualizado }: { e: Escolha; atualizado: Record<string, st
   );
 }
 
-function LinhaLoja({ l, n, total, melhor }: { l: ResultadoLoja; n: number; total: number; melhor: boolean }) {
+function LinhaLoja({ l, n, total, melhor, comoChegar }: {
+  l: ResultadoLoja; n: number; total: number; melhor: boolean; comoChegar: (l: Loja) => void;
+}) {
   return (
     <Pressable
-      onPress={() => Linking.openURL(linkComoChegar(l.loja))}
+      onPress={() => comoChegar(l.loja)}
       accessibilityRole="link"
       accessibilityHint="Abre o caminho no Google Maps"
       style={{
@@ -231,9 +233,9 @@ function LinhaLoja({ l, n, total, melhor }: { l: ResultadoLoja; n: number; total
   );
 }
 
-function PorMercado({ lojas, divisao, resultado, atualizado, sel: selBruto, setSel }: {
+function PorMercado({ lojas, divisao, resultado, atualizado, sel: selBruto, setSel, comoChegar }: {
   lojas: ResultadoLoja[]; divisao: Divisao | null; resultado: Comparacao; atualizado: Record<string, string>;
-  sel: number; setSel: (n: number) => void;
+  sel: number; setSel: (n: number) => void; comoChegar: (l: Loja) => void;
 }) {
   const sel = Math.min(selBruto, lojas.length - 1);
   const l = lojas[sel];
@@ -272,14 +274,16 @@ function PorMercado({ lojas, divisao, resultado, atualizado, sel: selBruto, setS
           <Text style={{ fontSize: 15, fontWeight: '700', color: cor.texto }}>{reais(parte ? parte.subtotal : l.total)}</Text>
         </View>
       </View>
-      <Pressable onPress={() => Linking.openURL(linkComoChegar(l.loja))} style={s.botaoSecundario} accessibilityRole="link">
+      <Pressable onPress={() => comoChegar(l.loja)} style={s.botaoSecundario} accessibilityRole="link">
         <Text style={s.botaoSecundarioTexto}>Como chegar ao {l.loja.nome} ›</Text>
       </Pressable>
     </View>
   );
 }
 
-function CartaoDivisao({ d, totalItens, melhor }: { d: Divisao; totalItens: number; melhor: ResultadoLoja }) {
+function CartaoDivisao({ d, totalItens, melhor, comoChegar }: {
+  d: Divisao; totalItens: number; melhor: ResultadoLoja; comoChegar: (l: Loja) => void;
+}) {
   return (
     <View style={{ backgroundColor: cor.verde, borderRadius: 16, padding: 16, gap: 10 }}>
       <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.5, color: cor.verdeTexto }}>
@@ -292,7 +296,7 @@ function CartaoDivisao({ d, totalItens, melhor }: { d: Divisao; totalItens: numb
       {d.partes.map((p) => (
         <Pressable
           key={p.loja.id}
-          onPress={() => Linking.openURL(linkComoChegar(p.loja))}
+          onPress={() => comoChegar(p.loja)}
           accessibilityRole="link"
           accessibilityHint="Abre o caminho no Google Maps"
           style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12, gap: 2 }}

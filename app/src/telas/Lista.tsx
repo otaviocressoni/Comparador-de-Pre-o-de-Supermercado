@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Botao, s } from '../componentes';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Botao, s, Text, TextInput } from '../componentes';
 import { MAX_LISTAS, salvarLista, type ListaSalva } from '../logica/listas';
 import { lerLista } from '../logica/texto';
 import { cor } from '../tema';

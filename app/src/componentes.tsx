@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { cor, fonteTitulo } from './tema';
+import { Pressable, StyleSheet, Text as RNText, TextInput as RNTextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { cor, fonte, fontePara, fonteTitulo } from './tema';
+
+/** Texto com a fonte do app: troca o fontWeight pela fonte Outfit do mesmo peso (no Android o peso sozinho não funciona). */
+export function Text({ style, ...props }: TextProps) {
+  const plano = StyleSheet.flatten(style) ?? {};
+  const { fontWeight, fontFamily, ...resto } = plano;
+  return <RNText {...props} style={[resto, { fontFamily: fontFamily ?? fontePara(fontWeight) }]} />;
+}
+
+export function TextInput({ style, ...props }: TextInputProps) {
+  return <RNTextInput {...props} style={[{ fontFamily: fonte }, style]} />;
+}
 
 export function Cabecalho({ titulo, voltar, direita }: { titulo: string; voltar?: () => void; direita?: ReactNode }) {
   return (
