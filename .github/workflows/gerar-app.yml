@@ -1,0 +1,59 @@
+# Gera o app Android do Cotei no serviço grátis do Expo (EAS Build).
+# Rodar pela aba Actions > "Gerar app Android" > Run workflow.
+# "teste" gera um APK para instalar direto no celular; "loja" gera o arquivo para a Google Play.
+# Precisa do segredo EXPO_TOKEN (token da conta Expo).
+name: Gerar app Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "teste (instalar no celular) ou loja (Google Play)"
+        type: choice
+        options: [teste, loja]
+        default: teste
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes
+        run: npm test && npm run typecheck
+
+      - name: Ligar o projeto à conta Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "Falta o segredo EXPO_TOKEN."; exit 1; fi
+          npx --yes eas-cli@27 init --non-interactive --force
+
+      - name: Mandar gerar o app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          PERFIL=$([ "${{ inputs.tipo }}" = "loja" ] && echo production || echo preview)
+          npx --yes eas-cli@27 build --platform android --profile "$PERFIL" --non-interactive --no-wait --json > build.json
+          cat build.json
+          URL=$(node -e "try{const b=require('./build.json');const x=Array.isArray(b)?b[0]:b;console.log('https://expo.dev/accounts/'+x.project.ownerAccount.name+'/projects/'+x.project.slug+'/builds/'+x.id)}catch(e){console.log('https://expo.dev (entre na sua conta > projeto cotei > Builds)')}")
+          {
+            echo "## App sendo gerado"
+            echo ""
+            echo "Leva uns 15 a 30 minutos. Acompanhe e baixe aqui: $URL"
+            echo ""
+            echo "No celular, abra o link, toque em **Install** e permita instalar apps de fontes desconhecidas."
+          } >> "$GITHUB_STEP_SUMMARY"
