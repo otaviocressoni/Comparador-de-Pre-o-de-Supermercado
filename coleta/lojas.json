@@ -1,5 +1,5 @@
 {
-  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps. Fontes (dez/2026): Tenda = lista oficial de lojas do site (api.tendaatacado.com.br/api/public/branch/all); Sam's = guia de lojas + CEP; Atacadão e Giga = pontos de retirada do site (VTEX /api/checkout/pub/pickup-points). Lojas de outras redes, ainda sem preços, ficam em lojas-sem-precos.json.",
+  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps. Fontes (dez/2026): Tenda = lista oficial de lojas do site (api.tendaatacado.com.br/api/public/branch/all); Sam's = guia de lojas + CEP; Savegnago e Pague Menos = pontos de retirada do site e OpenStreetMap; Atacadão e Giga = pontos de retirada do site (VTEX /api/checkout/pub/pickup-points). Lojas de outras redes, ainda sem preços, ficam em lojas-sem-precos.json.",
   "lojas": [
     {
       "id": "tenda-campinas-amoreiras",
@@ -106,6 +106,164 @@
       "lng": -47.21747,
       "horarios": [["08:00", "20:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"]],
       "conferir": ["posição no mapa"]
+    },
+    {
+      "id": "savegnago-campinas-botafogo",
+      "rede": "savegnago",
+      "nome": "Savegnago Botafogo",
+      "endereco": "Rua Mário Siqueira, 221 - Botafogo, Campinas, SP, 13020-210",
+      "lat": -22.89723,
+      "lng": -47.07073,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-campinas-orosimbo-maia",
+      "rede": "savegnago",
+      "nome": "Savegnago Orosimbo Maia",
+      "endereco": "Av. Orosimbo Maia, 1309 - Vila Itapura, Campinas, SP, 13023-002",
+      "lat": -22.88955,
+      "lng": -47.05883,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-campinas-ponte-preta",
+      "rede": "savegnago",
+      "nome": "Savegnago Ponte Preta",
+      "endereco": "Av. General Carneiro, 434 - Ponte Preta, Campinas, SP, 13041-306",
+      "lat": -22.91491,
+      "lng": -47.06125,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-campinas-taquaral",
+      "rede": "savegnago",
+      "nome": "Savegnago Taquaral",
+      "endereco": "Av. Almeida Garret, 1112 - Parque Taquaral, Campinas, SP, 13087-291",
+      "lat": -22.87031,
+      "lng": -47.05922,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-campinas-jorge-tibirica",
+      "rede": "savegnago",
+      "nome": "Savegnago Vila Joaquim Inácio",
+      "endereco": "Av. Jorge Tibiriçá, 139 - Vila Joaquim Inácio, Campinas, SP, 13045-706",
+      "lat": -22.93009,
+      "lng": -47.0345,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-campinas-amoreiras",
+      "rede": "savegnago",
+      "nome": "Savegnago Amoreiras",
+      "endereco": "Av. das Amoreiras, 3033 - Jardim do Lago, Campinas, SP, 13050-035",
+      "lat": -22.93091,
+      "lng": -47.08621,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-campinas-padre-anchieta",
+      "rede": "savegnago",
+      "nome": "Savegnago Padre Anchieta",
+      "endereco": "Rua Dom Aloisio Lorscheider, 225 - Padre Anchieta, Campinas, SP, 13068-301",
+      "lat": -22.85979,
+      "lng": -47.1487,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-indaiatuba",
+      "rede": "savegnago",
+      "nome": "Savegnago Indaiatuba",
+      "endereco": "Av. Francisco de Paula Leite, 926 - Jardim Nely, Indaiatuba, SP, 13345-125",
+      "lat": -23.09886,
+      "lng": -47.21631,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "savegnago-araras",
+      "rede": "savegnago",
+      "nome": "Savegnago Araras",
+      "endereco": "Av. Dona Renata, 3605 - Jardim Alto das Araras, Araras, SP, 13601-000",
+      "lat": -22.36086,
+      "lng": -47.37743,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "paguemenos-araras-centro",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Araras Centro",
+      "endereco": "Av. Dona Renata, 1075 - Centro, Araras, SP, 13600-515",
+      "lat": -22.36063,
+      "lng": -47.38791,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]]
+    },
+    {
+      "id": "paguemenos-araras-jd-celina",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Jardim Celina",
+      "endereco": "Av. Augusta Viola da Costa, 1712 - Jardim Celina, Araras, SP, 13606-336",
+      "lat": -22.3593,
+      "lng": -47.34855,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]]
+    },
+    {
+      "id": "paguemenos-campinas-mirandopolis",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Mirandópolis",
+      "endereco": "Av. Mirandópolis, 860 - Jardim Paulicéia, Campinas, SP, 13050-470",
+      "lat": -22.92973,
+      "lng": -47.09395,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "paguemenos-campinas-baden-powell",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Baden Powell",
+      "endereco": "Av. Baden Powell, 2026 - Jardim Nova Europa, Campinas, SP, 13044-902",
+      "lat": -22.94654,
+      "lng": -47.05268,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "paguemenos-campinas-barao-geraldo",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Barão Geraldo",
+      "endereco": "Rua Benedito Alves Aranha, 130 - Barão Geraldo, Campinas, SP, 13084-090",
+      "lat": -22.82798,
+      "lng": -47.08127,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "paguemenos-campinas-dunlop",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Dunlop",
+      "endereco": "Av. John Boyd Dunlop, 8930 - Cidade Satélite Íris, Campinas, SP, 13059-587",
+      "lat": -22.93935,
+      "lng": -47.15364,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["posição no mapa", "horário"]
+    },
+    {
+      "id": "paguemenos-valinhos",
+      "rede": "paguemenos",
+      "nome": "Pague Menos Valinhos",
+      "endereco": "Av. Independência, 2822 - Jardim Panorama, Valinhos, SP, 13278-327",
+      "lat": -22.99156,
+      "lng": -47.00517,
+      "horarios": [["07:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["posição no mapa", "horário"]
     }
   ]
 }
