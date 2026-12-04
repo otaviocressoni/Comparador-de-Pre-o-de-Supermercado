@@ -123,4 +123,58 @@ export const s = StyleSheet.create({
   seloTexto: { fontSize: 11, fontWeight: '600' },
   aviso: { backgroundColor: cor.avisoFundo, borderColor: cor.avisoBorda, borderWidth: 1, borderRadius: 12, padding: 12 },
   avisoTexto: { fontSize: 13, lineHeight: 18, color: cor.texto },
+  abas: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: cor.linha, backgroundColor: cor.cartao },
+  pilula: {
+    minHeight: 38, borderRadius: 99, borderWidth: 1, borderColor: cor.borda, backgroundColor: cor.cartao,
+    paddingHorizontal: 13, justifyContent: 'center',
+  },
+  pilulaAtiva: { backgroundColor: cor.verdeClaro, borderColor: cor.verde },
+  pilulaTexto: { fontSize: 14, color: cor.texto },
+  pilulaTextoAtiva: { color: cor.verdeEscuro, fontWeight: '600' },
 });
+
+export type AbaApp = 'lista' | 'sugestoes' | 'onde';
+
+/** Abas de baixo: Lista, Sugestões e Mercados. */
+export function Abas({ atual, ir }: { atual: AbaApp; ir: (a: AbaApp) => void }) {
+  const abas: { id: AbaApp; texto: string; icone: string }[] = [
+    { id: 'lista', texto: 'Lista', icone: '📝' },
+    { id: 'sugestoes', texto: 'Sugestões', icone: '✨' },
+    { id: 'onde', texto: 'Mercados', icone: '📍' },
+  ];
+  return (
+    <View style={s.abas} accessibilityRole="tablist">
+      {abas.map((a) => {
+        const ativa = a.id === atual;
+        return (
+          <Pressable
+            key={a.id}
+            onPress={() => ir(a.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: ativa }}
+            style={{ flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 10, gap: 2 }}
+          >
+            <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: ativa ? cor.verde : 'transparent', marginBottom: 3 }} />
+            <Text style={{ fontSize: 16, opacity: ativa ? 1 : 0.6 }}>{a.icone}</Text>
+            <Text style={{ fontSize: 12, fontWeight: ativa ? '700' : '400', color: ativa ? cor.verde : cor.suave }}>{a.texto}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Botão redondinho (pílula) que liga/desliga. */
+export function Pilula({ texto, ativa, onPress, rotulo }: { texto: string; ativa?: boolean; onPress: () => void; rotulo?: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!ativa }}
+      accessibilityLabel={rotulo}
+      style={[s.pilula, ativa && s.pilulaAtiva]}
+    >
+      <Text style={[s.pilulaTexto, ativa && s.pilulaTextoAtiva]}>{texto}</Text>
+    </Pressable>
+  );
+}

@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
-import { Botao, Cabecalho, Segmentos, s, Text, TextInput } from '../componentes';
+import { Abas, Botao, Cabecalho, Segmentos, s, type AbaApp, Text, TextInput } from '../componentes';
 import type { DadosPrecos } from '../dados/tipos';
 import { abertaAgora, distanciaKm, type Ponto } from '../logica/local';
 import { CENTRO_CAMPINAS } from '../logica/mapa';
@@ -14,7 +14,7 @@ export interface Origem { tipo: 'gps' | 'endereco' | 'mapa'; ponto: Ponto; rotul
 
 const RAIOS = [1, 2, 3, 5, 10];
 
-export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, excluidas, setExcluidas, recentes, voltar, comparar }: {
+export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, excluidas, setExcluidas, recentes, semItens, ir, comparar }: {
   dados: DadosPrecos;
   origem: Origem | null;
   setOrigem: (o: Origem) => void;
@@ -25,7 +25,8 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   excluidas: string[];
   setExcluidas: (ids: string[]) => void;
   recentes: Recente[];
-  voltar: () => void;
+  semItens: boolean;
+  ir: (a: AbaApp) => void;
   comparar: () => void;
 }) {
   const [aba, setAba] = useState<'gps' | 'endereco' | 'mapa'>(origem?.tipo ?? 'gps');
@@ -73,7 +74,7 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
     : [];
   const marcadas = lojas.filter((l) => !excluidas.includes(l.id));
   const abertas = marcadas.filter((l) => abertaAgora(l)).length;
-  const resumo = !origem
+  const resumo = semItens ? 'Sua lista está vazia' : !origem
     ? 'Escolha o ponto de partida'
     : abertas === 0
       ? !lojas.length ? 'Nenhum mercado com preços no raio'
@@ -83,7 +84,7 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   return (
     <View style={s.tela}>
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
-        <Cabecalho titulo="De onde você sai" voltar={voltar} />
+        <Cabecalho titulo="De onde você sai" />
         <View style={{ gap: 8 }}>
           <Text style={s.rotulo}>Ponto de partida</Text>
           <Segmentos
@@ -161,9 +162,10 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
         </View>
         <Text style={s.suave}>Só mostramos mercados que têm preços no Cotei e estão abertos agora.</Text>
       </ScrollView>
-      <View style={s.rodape}>
-        <Botao texto="Comparar preços" sub={resumo} onPress={comparar} desativado={!origem || abertas === 0} />
+      <View style={[s.rodape, { paddingBottom: 10 }]}>
+        <Botao texto="Comparar preços" sub={resumo} onPress={comparar} desativado={!origem || abertas === 0 || semItens} />
       </View>
+      <Abas atual="onde" ir={ir} />
     </View>
   );
 }

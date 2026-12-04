@@ -1,32 +1,57 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Botao, s, Text, TextInput } from '../componentes';
+import { Abas, Botao, Pilula, s, Text, TextInput, type AbaApp } from '../componentes';
+import type { Produto } from '../logica/comparar';
+import { CATEGORIAS, OUTROS, categoriaDe, type Categoria } from '../logica/categorias';
+import { adicionar, descreverTamanho, mudarQuantidade, semTamanho, tamanhosPara } from '../logica/itens';
 import { MAX_LISTAS, salvarLista, type ListaSalva } from '../logica/listas';
-import { lerLista } from '../logica/texto';
+import { lerLista, normalizar, type ItemLista } from '../logica/texto';
 import { cor } from '../tema';
 
-function descreverTamanho(t: string | null): string {
-  if (!t) return 'Qualquer tamanho';
-  const m = /^(g|ml|un)([\d.]+)(?:x(\d+))?$/.exec(t);
-  if (!m) return t;
-  const v = Number(m[2]);
-  const base = m[1] === 'g' ? (v >= 1000 ? `${v / 1000} kg` : `${v} g`) : m[1] === 'ml' ? (v >= 1000 ? `${v / 1000} L` : `${v} ml`) : `${v} un`;
-  return (m[3] ? `${base} com ${m[3]}` : base).replace('.', ',');
-}
+const ORDEM = [...CATEGORIAS, OUTROS];
 
-export default function Lista({ texto, setTexto, listas, setListas, continuar }: {
+export default function Lista({ texto, setTexto, listas, setListas, produtos, ir, comparar }: {
   texto: string;
   setTexto: (t: string) => void;
   listas: ListaSalva[];
   setListas: (l: ListaSalva[]) => void;
-  continuar: () => void;
+  produtos: Produto[];
+  ir: (a: AbaApp) => void;
+  comparar: () => void;
 }) {
   const itens = useMemo(() => lerLista(texto), [texto]);
+  const [busca, setBusca] = useState('');
+  const [escrevendo, setEscrevendo] = useState(false);
+  const [rascunho, setRascunho] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [nome, setNome] = useState('');
   const [aviso, setAviso] = useState('');
   const nomeNovo = !listas.some((l) => l.nome.toLowerCase() === nome.trim().toLowerCase());
   const precisaSubstituir = salvando && nomeNovo && listas.length >= MAX_LISTAS;
+
+  // Itens agrupados por seção do mercado, guardando a posição de cada um na lista.
+  const secoes = useMemo(() => {
+    const grupos = new Map<Categoria, { item: ItemLista; indice: number }[]>();
+    itens.forEach((item, indice) => {
+      const c = categoriaDe(item.texto);
+      grupos.set(c, [...(grupos.get(c) ?? []), { item, indice }]);
+    });
+    return ORDEM.filter((c) => grupos.has(c)).map((c) => ({ cat: c, itens: grupos.get(c)! }));
+  }, [itens]);
+
+  // Enquanto digita: produtos básicos parecidos e tamanhos que os mercados vendem.
+  const q = normalizar(busca).trim();
+  const parecidos = q.length >= 2
+    ? CATEGORIAS.flatMap((c) => c.sugestoes).filter((x) => normalizar(x).startsWith(q) && normalizar(x) !== q).slice(0, 4)
+    : [];
+  const tamanhos = useMemo(() => (q.length >= 3 ? tamanhosPara(busca, produtos) : []), [busca, produtos, q.length]);
+
+  function por(novo: string) {
+    if (!novo.trim()) return;
+    setTexto(adicionar(texto, novo));
+    setBusca('');
+    setAviso('');
+  }
 
   function salvar(substituir?: string) {
     const r = salvarLista(listas, { nome, texto }, substituir);
@@ -35,61 +60,168 @@ export default function Lista({ texto, setTexto, listas, setListas, continuar }:
     setSalvando(false);
     setAviso(`Lista “${nome.trim()}” salva no celular.`);
   }
+
   return (
     <View style={s.tela}>
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
-        <View>
-          <Text style={[s.titulo, { color: cor.verde, fontSize: 36 }]} accessibilityRole="header">Cotei</Text>
-          <Text style={s.suave}>Compare o mercado antes de sair</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <View>
+            <Text style={[s.titulo, { color: cor.verde, fontSize: 34 }]} accessibilityRole="header">Cotei</Text>
+            <Text style={s.suave}>Compare o mercado antes de sair</Text>
+          </View>
+          {itens.length > 0 && <Text style={s.suave}>{itens.length} {itens.length === 1 ? 'item' : 'itens'}</Text>}
         </View>
+
         {listas.length > 0 && (
-          <View style={{ gap: 6 }}>
-            <Text style={s.rotulo}>Suas listas</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {listas.map((l) => (
-                <View key={l.nome} style={[s.botaoSecundario, { flexDirection: 'row', paddingRight: 0, gap: 2 }]}>
-                  <Pressable
-                    onPress={() => { setTexto(l.texto); setAviso(`Lista “${l.nome}” aberta.`); }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Abrir a lista ${l.nome}`}
-                    style={{ minHeight: 44, justifyContent: 'center' }}
-                  >
-                    <Text style={s.botaoSecundarioTexto}>{l.nome}</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => setListas(listas.filter((x) => x !== l))}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Apagar a lista ${l.nome}`}
-                    style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}
-                  >
-                    <Text style={{ fontSize: 18, color: cor.suave }}>×</Text>
-                  </Pressable>
-                </View>
-              ))}
-            </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {listas.map((l) => (
+              <View key={l.nome} style={[s.pilula, { flexDirection: 'row', alignItems: 'center', paddingRight: 0 }]}>
+                <Pressable
+                  onPress={() => { setTexto(l.texto); setAviso(`Lista “${l.nome}” aberta.`); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Abrir a lista ${l.nome}`}
+                  style={{ minHeight: 38, justifyContent: 'center' }}
+                >
+                  <Text style={s.pilulaTexto}>{l.nome}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setListas(listas.filter((x) => x !== l))}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Apagar a lista ${l.nome}`}
+                  style={{ width: 34, height: 38, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Text style={{ fontSize: 16, color: cor.suave }}>×</Text>
+                </Pressable>
+              </View>
+            ))}
           </View>
         )}
-        <View style={{ gap: 6 }}>
-          <Text style={s.rotulo} nativeID="rotulo-lista">Escreva ou cole sua lista</Text>
+
+        {/* Digitar um item (Enter põe na lista) */}
+        <View style={{ gap: 8 }}>
           <TextInput
-            accessibilityLabelledBy="rotulo-lista"
-            multiline
-            value={texto}
-            onChangeText={setTexto}
-            placeholder={'2 arroz 5kg\nfeijão carioca\ncafé 500g\nleite integral'}
+            accessibilityLabel="Adicionar produto"
+            value={busca}
+            onChangeText={setBusca}
+            onSubmitEditing={() => por(busca)}
+            returnKeyType="done"
+            blurOnSubmit={false}
+            placeholder="🔍  Adicionar produto (ex.: arroz 5kg)"
             placeholderTextColor="#8A958E"
-            style={[s.entrada, { minHeight: 130, textAlignVertical: 'top', lineHeight: 21 }]}
+            style={s.entrada}
           />
-          <Text style={s.suave}>Um item por linha. Pode pôr a quantidade na frente e o tamanho (5kg, 1L).</Text>
+          {q.length >= 2 && (
+            <View style={[s.cartao, { padding: 12, gap: 10 }]}>
+              <Pressable onPress={() => por(busca)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <MaisRedondo />
+                <Text style={{ fontSize: 15, color: cor.texto, flex: 1 }}>
+                  Pôr <Text style={{ fontWeight: '600' }}>“{busca.trim()}”</Text> na lista
+                </Text>
+              </Pressable>
+              {parecidos.map((p) => (
+                <Pressable key={p} onPress={() => por(p)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <MaisRedondo />
+                  <Text style={{ fontSize: 15, color: cor.texto }}>{p}</Text>
+                </Pressable>
+              ))}
+              {tamanhos.length > 0 && (
+                <View style={{ gap: 6 }}>
+                  <Text style={s.suave}>Ou escolha o tamanho:</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {tamanhos.map((t) => (
+                      <Pilula key={t} texto={descreverTamanho(t)} onPress={() => por(`${busca.trim()} ${descreverTamanho(t)}`)} />
+                    ))}
+                  </View>
+                </View>
+              )}
+            </View>
+          )}
+          {!escrevendo ? (
+            <Pressable onPress={() => setEscrevendo(true)} accessibilityRole="button" style={{ minHeight: 36, justifyContent: 'center' }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: cor.verde }}>✍️  Escrever ou colar uma lista inteira</Text>
+            </Pressable>
+          ) : (
+            <View style={[s.cartao, { padding: 12, gap: 8 }]}>
+              <TextInput
+                accessibilityLabel="Escreva ou cole sua lista"
+                multiline
+                autoFocus
+                value={rascunho}
+                onChangeText={setRascunho}
+                placeholder={'2 arroz 5kg\nfeijão carioca\ncafé 500g\nleite integral'}
+                placeholderTextColor="#8A958E"
+                style={[s.entrada, { minHeight: 120, textAlignVertical: 'top', lineHeight: 21 }]}
+              />
+              <Text style={s.suave}>Um item por linha. Pode pôr a quantidade na frente e o tamanho (5kg, 1L).</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable onPress={() => { setEscrevendo(false); setRascunho(''); }} style={[s.botaoSecundario, { flex: 1 }]} accessibilityRole="button">
+                  <Text style={s.botaoSecundarioTexto}>Cancelar</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => { por(rascunho); setRascunho(''); setEscrevendo(false); }}
+                  style={[s.botaoSecundario, { flex: 1, backgroundColor: cor.verde, borderColor: cor.verde }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[s.botaoSecundarioTexto, { color: '#FFFFFF', fontWeight: '600' }]}>Pôr na lista</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
         </View>
+
+        {itens.length === 0 ? (
+          <View style={[s.cartao, { padding: 16, gap: 10, alignItems: 'flex-start' }]}>
+            <Text style={{ fontSize: 15, color: cor.texto }}>Sua lista está vazia.</Text>
+            <Text style={s.suave}>Digite um produto acima ou escolha entre os mais comprados.</Text>
+            <Pressable onPress={() => ir('sugestoes')} style={s.botaoSecundario} accessibilityRole="button">
+              <Text style={s.botaoSecundarioTexto}>Ver sugestões ✨</Text>
+            </Pressable>
+          </View>
+        ) : (
+          secoes.map(({ cat, itens: doGrupo }) => (
+            <View key={cat.id} style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={[s.rotulo, { fontWeight: '700' }]}>{cat.icone}  {cat.nome}</Text>
+                <Text style={s.suave}>{doGrupo.length} {doGrupo.length === 1 ? 'item' : 'itens'}</Text>
+              </View>
+              <View style={s.cartao}>
+                {doGrupo.map(({ item, indice }, n) => (
+                  <View
+                    key={indice}
+                    style={{
+                      flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14,
+                      borderTopWidth: n ? 1 : 0, borderTopColor: cor.divisor,
+                    }}
+                  >
+                    <View style={{ flex: 1, gap: 1 }}>
+                      <Text style={{ fontSize: 15, color: cor.texto }}>{maiuscula(semTamanho(item.texto))}</Text>
+                      <Text style={{ fontSize: 12, color: cor.suave }}>{descreverTamanho(item.tamanho)}</Text>
+                    </View>
+                    <Contador
+                      valor={item.quantidade}
+                      nome={item.texto}
+                      mudar={(d) => setTexto(mudarQuantidade(texto, indice, d))}
+                    />
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))
+        )}
+
         {itens.length > 0 && !salvando && (
-          <Pressable
-            onPress={() => { setNome(listas.length ? '' : 'Compra do mês'); setSalvando(true); setAviso(''); }}
-            accessibilityRole="button"
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <Text style={{ fontSize: 15, fontWeight: '600', color: cor.verde }}>Salvar esta lista</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Pressable
+              onPress={() => { setNome(listas.length ? '' : 'Compra do mês'); setSalvando(true); setAviso(''); }}
+              accessibilityRole="button"
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: 15, fontWeight: '600', color: cor.verde }}>Salvar esta lista</Text>
+            </Pressable>
+            <Pressable onPress={() => { setTexto(''); setAviso(''); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={{ fontSize: 15, color: cor.suave }}>Limpar lista</Text>
+            </Pressable>
+          </View>
         )}
         {salvando && (
           <View style={[s.cartao, { padding: 12, gap: 8 }]}>
@@ -133,34 +265,47 @@ export default function Lista({ texto, setTexto, listas, setListas, continuar }:
           </View>
         )}
         {aviso ? <Text style={[s.suave, { color: cor.verdeEscuro }]}>{aviso}</Text> : null}
-        {itens.length > 0 && (
-          <>
-            <Text style={[s.rotulo, { fontSize: 16 }]}>
-              Entendemos {itens.length} {itens.length === 1 ? 'item' : 'itens'}
-            </Text>
-            <View style={s.cartao}>
-              {itens.map((i, n) => (
-                <View
-                  key={n}
-                  style={{
-                    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 11,
-                    paddingHorizontal: 14, borderTopWidth: n ? 1 : 0, borderTopColor: cor.divisor,
-                  }}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>{i.texto}</Text>
-                    <Text style={{ fontSize: 12, color: cor.suave }}>{descreverTamanho(i.tamanho)}</Text>
-                  </View>
-                  <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>{i.quantidade}x</Text>
-                </View>
-              ))}
-            </View>
-          </>
-        )}
       </ScrollView>
-      <View style={s.rodape}>
-        <Botao texto="Continuar" onPress={continuar} desativado={itens.length === 0} />
+      <View style={[s.rodape, { paddingBottom: 10 }]}>
+        <Botao
+          texto="Comparar preços"
+          sub={itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} na lista` : undefined}
+          onPress={comparar}
+          desativado={itens.length === 0}
+        />
       </View>
+      <Abas atual="lista" ir={ir} />
+    </View>
+  );
+}
+
+const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+function MaisRedondo() {
+  return (
+    <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: cor.verde, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '700', lineHeight: 20 }}>+</Text>
+    </View>
+  );
+}
+
+export function Contador({ valor, nome, mudar }: { valor: number; nome: string; mudar: (delta: number) => void }) {
+  const botao = (d: number, t: string, rotulo: string) => (
+    <Pressable
+      onPress={() => mudar(d)}
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      hitSlop={6}
+      style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: cor.cinza, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Text style={{ fontSize: 18, fontWeight: '700', color: cor.texto, lineHeight: 20 }}>{t}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {botao(-1, valor === 1 ? '×' : '−', valor === 1 ? `Tirar ${nome} da lista` : `Menos ${nome}`)}
+      <Text style={{ minWidth: 20, textAlign: 'center', fontSize: 15, fontWeight: '600', color: cor.texto }}>{valor}</Text>
+      {botao(1, '+', `Mais ${nome}`)}
     </View>
   );
 }

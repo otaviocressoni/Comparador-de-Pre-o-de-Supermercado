@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { acharItem, comparar, prepararProdutos } from '../src/logica/comparar.ts';
 import { abertaAgora, distanciaKm } from '../src/logica/local.ts';
+import { categoriaDe } from '../src/logica/categorias.ts';
+import { adicionar, descreverTamanho, semTamanho, mudarQuantidade, remover, tamanhosPara, temNaLista } from '../src/logica/itens.ts';
 import { haQuantoTempo, MAX_RECENTES, registrarRecente } from '../src/logica/recentes.ts';
 import { etiquetaTamanho, lerLista, normalizar } from '../src/logica/texto.ts';
 import type { DadosPrecos, Loja } from '../src/dados/tipos.ts';
@@ -148,4 +150,37 @@ test('recentes: mais novo no topo, sem repetir, "foi" não vira "buscou"', () =>
   assert.equal(haQuantoTempo('2026-12-04T11:00:00Z', agora), 'hoje');
   assert.equal(haQuantoTempo('2026-12-03T11:00:00Z', agora), 'ontem');
   assert.equal(haQuantoTempo('2026-11-12T15:00:00Z', agora), 'em 12/11');
+});
+
+test('lista como itens: somar, mudar quantidade, remover', () => {
+  let t = adicionar('', 'arroz 5kg\nfeijão');
+  t = adicionar(t, '2 arroz 5kg');
+  assert.equal(t, '3 arroz 5kg\nfeijão');
+  t = mudarQuantidade(t, 1, 1);
+  assert.equal(t, '3 arroz 5kg\n2 feijão');
+  t = mudarQuantidade(t, 1, -2);
+  assert.equal(t, '3 arroz 5kg');
+  assert.equal(remover('arroz 5kg\nleite', 'Arroz'), 'leite');
+  assert.ok(temNaLista(lerLista('2 Feijão carioca'), 'Feijão'));
+  assert.ok(!temNaLista(lerLista('creme de leite'), 'Leite'));
+  assert.equal(remover('café pilão 500g\nleite', 'Café'), 'leite');
+  assert.equal(descreverTamanho('g1600'), '1,6 kg');
+  assert.equal(semTamanho('café pilão 500g'), 'café pilão');
+  assert.equal(semTamanho('Leite integral 1L'), 'Leite integral');
+});
+
+test('categoria de cada item', () => {
+  assert.equal(categoriaDe('2 arroz 5kg').id, 'mercearia');
+  assert.equal(categoriaDe('creme de leite').id, 'laticinios');
+  assert.equal(categoriaDe('leite integral').id, 'laticinios');
+  assert.equal(categoriaDe('água sanitária').id, 'limpeza');
+  assert.equal(categoriaDe('água mineral 1,5L').id, 'bebidas');
+  assert.equal(categoriaDe('papel higiênico').id, 'higiene');
+  assert.equal(categoriaDe('bananas').id, 'hortifruti');
+  assert.equal(categoriaDe('pilhas').id, 'outros');
+});
+
+test('tamanhos sugeridos para uma busca', () => {
+  assert.deepEqual(tamanhosPara('arroz', produtos), ['g1000', 'g5000']);
+  assert.deepEqual(tamanhosPara('arroz 5kg', produtos), []);
 });
