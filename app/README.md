@@ -32,6 +32,9 @@ melhor ordem). Com "Só 1", o app avisa quanto economizaria dividindo.
 - Em cada mercado, pega o mais barato; usa o preço de atacado quando a quantidade alcança.
 - Só entram mercados no raio, com preços e abertos agora.
 
+**Preço errado?** (`src/logica/aviso.ts`): abre o e-mail do celular já preenchido (produto, mercado,
+preço no app e data da coleta) para `EMAIL_AVISOS`.
+
 ## Comandos
 
 ```

@@ -111,3 +111,12 @@ test('listas salvas: até 2, mesmo nome atualiza, terceira precisa substituir', 
   assert.deepEqual(salvarLista(l, { nome: 'Festa', texto: 'carvão' }, 'Semana')!.map((x) => x.nome), ['Mês', 'Festa']);
   assert.equal(salvarLista(l, { nome: 'mês', texto: 'feijão' })![0].texto, 'feijão');
 });
+
+test('link de preço errado vem preenchido', async () => {
+  const { linkPrecoErrado } = await import('../src/logica/aviso.ts');
+  const url = linkPrecoErrado(produtos[0], 24.5, 'Tenda Atacado', '2026-12-03T10:00:00+00:00');
+  assert.ok(url.startsWith('mailto:otavioagostini@yahoo.com.br?subject='));
+  const corpo = decodeURIComponent(url.split('&body=')[1]);
+  assert.match(corpo, /Produto: Arroz Branco Tipo 1 Camil 5kg/);
+  assert.match(corpo, /Preço no app: R\$ 24,50/);
+});
