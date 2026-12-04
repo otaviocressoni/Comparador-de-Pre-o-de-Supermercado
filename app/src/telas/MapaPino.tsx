@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { s } from '../componentes';
+import { s, Text } from '../componentes';
 import type { Loja } from '../dados/tipos';
 import type { Ponto } from '../logica/local';
 import { htmlMapa } from '../logica/mapa';

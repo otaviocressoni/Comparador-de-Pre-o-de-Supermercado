@@ -1,13 +1,17 @@
-import { Fredoka_600SemiBold, useFonts } from '@expo-google-fonts/fredoka';
+import {
+  Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold, useFonts,
+} from '@expo-google-fonts/outfit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, BackHandler, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, View } from 'react-native';
 import { atualizar, carregarLocal } from './src/dados/fonte';
-import type { DadosPrecos } from './src/dados/tipos';
+import type { DadosPrecos, Loja } from './src/dados/tipos';
 import { comparar, prepararProdutos, type Modo } from './src/logica/comparar';
 import { melhorDivisao } from './src/logica/dividir';
 import type { ListaSalva } from './src/logica/listas';
+import { linkComoChegar } from './src/logica/local';
+import { registrarRecente, type Recente } from './src/logica/recentes';
 import { lerLista } from './src/logica/texto';
 import { cor } from './src/tema';
 import Lista from './src/telas/Lista';
@@ -17,6 +21,7 @@ import Resultado from './src/telas/Resultado';
 type Tela = 'lista' | 'onde' | 'resultado';
 const CHAVE = 'cotei:estado';
 const CHAVE_LISTAS = 'cotei:listas';
+const CHAVE_RECENTES = 'cotei:recentes';
 
 export default function App() {
   const [dados, setDados] = useState<DadosPrecos | null>(null);
@@ -27,8 +32,12 @@ export default function App() {
   const [maxMercados, setMaxMercados] = useState(1);
   const [listas, setListasEstado] = useState<ListaSalva[]>([]);
   const [modo, setModo] = useState<Modo>('loja');
+  const [excluidas, setExcluidas] = useState<string[]>([]);
+  const [recentes, setRecentesEstado] = useState<Recente[]>([]);
   const [pronto, setPronto] = useState(false);
-  const [fontes] = useFonts({ Fredoka_600SemiBold });
+  const [fontes] = useFonts({
+    Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold,
+  });
 
   // Abre com o que está no celular e depois tenta baixar preços novos.
   useEffect(() => {
@@ -41,6 +50,9 @@ export default function App() {
         if (salvo.origem) setOrigem(salvo.origem);
         if (typeof salvo.raio === 'number') setRaio(salvo.raio);
         if (typeof salvo.maxMercados === 'number') setMaxMercados(salvo.maxMercados);
+        if (Array.isArray(salvo.excluidas)) setExcluidas(salvo.excluidas);
+        const rs = JSON.parse((await AsyncStorage.getItem(CHAVE_RECENTES)) ?? '[]');
+        if (Array.isArray(rs)) setRecentesEstado(rs);
         const ls = JSON.parse((await AsyncStorage.getItem(CHAVE_LISTAS)) ?? '[]');
         if (Array.isArray(ls)) setListasEstado(ls);
       } catch {}
@@ -52,12 +64,25 @@ export default function App() {
 
   // Guarda a lista e o local no celular (funciona sem internet na próxima vez).
   useEffect(() => {
-    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify({ texto, origem, raio, maxMercados })).catch(() => {});
-  }, [pronto, texto, origem, raio, maxMercados]);
+    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify({ texto, origem, raio, maxMercados, excluidas })).catch(() => {});
+  }, [pronto, texto, origem, raio, maxMercados, excluidas]);
 
   function setListas(l: ListaSalva[]) {
     setListasEstado(l);
     AsyncStorage.setItem(CHAVE_LISTAS, JSON.stringify(l)).catch(() => {});
+  }
+
+  function lembrar(loja: Loja, tipo: Recente['tipo']) {
+    setRecentesEstado((atual) => {
+      const novo = registrarRecente(atual, loja.id, tipo);
+      AsyncStorage.setItem(CHAVE_RECENTES, JSON.stringify(novo)).catch(() => {});
+      return novo;
+    });
+  }
+
+  function comoChegar(loja: Loja) {
+    lembrar(loja, 'foi');
+    Linking.openURL(linkComoChegar(loja)).catch(() => {});
   }
 
   // Botão "voltar" do Android volta uma tela.
@@ -74,13 +99,19 @@ export default function App() {
   const produtos = useMemo(() => (dados ? prepararProdutos(dados) : []), [dados]);
   const resultado = useMemo(() => {
     if (tela !== 'resultado' || !dados || !origem) return null;
-    return comparar(lerLista(texto), dados, produtos, origem.ponto, raio, { modo });
-  }, [tela, dados, produtos, origem, raio, texto, modo]);
+    return comparar(lerLista(texto), dados, produtos, origem.ponto, raio, { modo, excluir: excluidas });
+  }, [tela, dados, produtos, origem, raio, texto, modo, excluidas]);
   // Sempre calcula a divisão em até 3 mercados, para mostrar a economia mesmo escolhendo "Só 1".
   const divisao = useMemo(
     () => (resultado && origem ? melhorDivisao(resultado, origem.ponto, Math.max(maxMercados, 2)) : null),
     [resultado, origem, maxMercados],
   );
+
+  // O mercado que ganhou a busca entra nos recentes.
+  const vencedora = resultado?.lojas[0]?.encontrados ? resultado.lojas[0].loja : null;
+  useEffect(() => {
+    if (vencedora) lembrar(vencedora, 'buscou');
+  }, [vencedora?.id]);
 
   if (!dados || !pronto || !fontes) {
     return (
@@ -105,6 +136,9 @@ export default function App() {
           setRaio={setRaio}
           maxMercados={maxMercados}
           setMaxMercados={setMaxMercados}
+          excluidas={excluidas}
+          setExcluidas={setExcluidas}
+          recentes={recentes}
           voltar={() => setTela('lista')}
           comparar={() => setTela('resultado')}
         />
@@ -117,6 +151,7 @@ export default function App() {
           maxMercados={maxMercados}
           modo={modo}
           setModo={setModo}
+          comoChegar={comoChegar}
           voltar={() => setTela('onde')}
         />
       )}

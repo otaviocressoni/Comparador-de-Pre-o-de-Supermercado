@@ -1,18 +1,20 @@
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Botao, Cabecalho, Segmentos, s } from '../componentes';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Botao, Cabecalho, Segmentos, s, Text, TextInput } from '../componentes';
 import type { DadosPrecos } from '../dados/tipos';
 import { abertaAgora, distanciaKm, type Ponto } from '../logica/local';
 import { CENTRO_CAMPINAS } from '../logica/mapa';
+import EscolherMercados from './EscolherMercados';
 import MapaPino from './MapaPino';
+import type { Recente } from '../logica/recentes';
 import { cor } from '../tema';
 
 export interface Origem { tipo: 'gps' | 'endereco' | 'mapa'; ponto: Ponto; rotulo: string }
 
 const RAIOS = [1, 2, 3, 5, 10];
 
-export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, voltar, comparar }: {
+export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, excluidas, setExcluidas, recentes, voltar, comparar }: {
   dados: DadosPrecos;
   origem: Origem | null;
   setOrigem: (o: Origem) => void;
@@ -20,6 +22,9 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   setRaio: (r: number) => void;
   maxMercados: number;
   setMaxMercados: (n: number) => void;
+  excluidas: string[];
+  setExcluidas: (ids: string[]) => void;
+  recentes: Recente[];
   voltar: () => void;
   comparar: () => void;
 }) {
@@ -66,11 +71,13 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   const lojas = origem
     ? dados.lojas.filter((l) => distanciaKm(origem.ponto, l) <= raio)
     : [];
-  const abertas = lojas.filter((l) => abertaAgora(l)).length;
+  const marcadas = lojas.filter((l) => !excluidas.includes(l.id));
+  const abertas = marcadas.filter((l) => abertaAgora(l)).length;
   const resumo = !origem
     ? 'Escolha o ponto de partida'
     : abertas === 0
-      ? lojas.length ? 'Os mercados no raio estão fechados agora' : 'Nenhum mercado com preços no raio'
+      ? !lojas.length ? 'Nenhum mercado com preços no raio'
+        : !marcadas.length ? 'Marque pelo menos um mercado' : 'Os mercados marcados estão fechados agora'
       : `${abertas} ${abertas === 1 ? 'mercado aberto' : 'mercados abertos'} com preços no raio`;
 
   return (
@@ -135,6 +142,14 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
             rotulo={(r) => `${r} quilômetros`}
           />
         </View>
+        <EscolherMercados
+          lojas={dados.lojas}
+          origem={origem?.ponto ?? null}
+          raio={raio}
+          excluidas={excluidas}
+          setExcluidas={setExcluidas}
+          recentes={recentes}
+        />
         <View style={{ gap: 8 }}>
           <Text style={s.rotulo}>Em quantos mercados quer comprar?</Text>
           <Segmentos

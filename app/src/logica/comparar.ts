@@ -136,10 +136,10 @@ export function comparar(
   produtos: Produto[],
   centro: Ponto,
   raioKm: number,
-  opcoes: { modo?: Modo; agora?: Date } = {},
+  opcoes: { modo?: Modo; agora?: Date; excluir?: string[] } = {},
 ): Comparacao {
   const noRaio = dados.lojas
-    .filter((l) => dados.redes.includes(l.rede))
+    .filter((l) => dados.redes.includes(l.rede) && !opcoes.excluir?.includes(l.id))
     .map((loja) => ({ loja, distanciaKm: distanciaKm(centro, loja) }))
     .filter((x) => x.distanciaKm <= raioKm);
   const abertas = noRaio.filter((x) => abertaAgora(x.loja, opcoes.agora));

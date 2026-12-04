@@ -18,5 +18,19 @@ export const cor = {
   online: '#FDEBD8',
 };
 
-/** Fonte dos títulos e do nome Cotei (escolhida pelo Otavio em 04/12/2026). */
-export const fonteTitulo = 'Fredoka_600SemiBold';
+/** Fonte do app inteiro: Outfit (escolhida pelo Otavio em 04/12/2026). O peso vira uma fonte própria. */
+export const fontePeso: Record<string, string> = {
+  '400': 'Outfit_400Regular',
+  '500': 'Outfit_500Medium',
+  '600': 'Outfit_600SemiBold',
+  '700': 'Outfit_700Bold',
+  '800': 'Outfit_800ExtraBold',
+};
+export const fonte = fontePeso['400'];
+export const fonteTitulo = fontePeso['700'];
+
+/** Nome da fonte para um fontWeight ('bold' = 700; sem peso = 400). */
+export function fontePara(peso?: string | number): string {
+  const p = peso == null || peso === 'normal' ? '400' : peso === 'bold' ? '700' : String(peso);
+  return fontePeso[p] ?? (Number(p) > 700 ? fontePeso['800'] : Number(p) < 400 ? fontePeso['400'] : fontePeso['700']);
+}
