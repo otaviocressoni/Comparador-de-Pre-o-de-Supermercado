@@ -1,0 +1,11 @@
+# Posição das lojas (Nominatim)
+
+- Avenida Dona Renata, 3605, Araras, SP | -22.3608573, -47.3774321 | tipo=supermarket | CEP 13601-000 | bairro Jardim Alto das Araras | Savegnago, 3605, Avenida Dona Renata, Chácara Fachini, Vila Michelin, Jardim Alto das Araras, Araras, São Paulo, Região 
+- Avenida Júlio Victorello, 515, Araras, SP | -22.4001148, -47.3878309 | tipo=warehouse | CEP 13609-589 | bairro Distrito Municipal José Graziano Filho (Zezito) | Centro de Distribuição Savegnago, 515, Avenida Júlio Victorello, Distrito Industrial VI, Distrito Municipal José Grazian
+- Rua das Esmeraldas, 18, Araras, SP | -22.3616453, -47.3892886 | tipo=supermarket | CEP 13601-215 | bairro Jardim Alto das Araras | Delta Supermercados, 18, Rua das Esmeraldas, Jardim Santa Cruz, Vila Michelin, Jardim Alto das Araras, Araras, São Paulo
+- Avenida Presidente Castello Branco, 190, Araras, SP | -22.3794265, -47.3885912 | tipo=residential | CEP 13601-400 | bairro Narciso Gomes | Avenida Presidente Castello Branco, Conjunto Habitacional Doutor Narciso Gomes, Narciso Gomes, Araras, São Paulo, Região
+- Avenida Mirandópolis, 860, Campinas, SP | -22.9297330, -47.0939485 | tipo=supermarket | CEP 13050-470 | bairro Jardim Paulicéia | Supermercados Pague Menos, 860, Avenida Mirandópolis, Jardim Paulicéia, Campinas, São Paulo, Região Sudeste, 13050-470, 
+- Avenida Baden Powell, 2026, Campinas, SP | -22.9465404, -47.0526803 | tipo=supermarket | CEP 13044-902 | bairro Jardim Nova Europa | Supermercados Pague Menos, 2026, Avenida Baden Powell, Vila Ipê, Jardim Nova Europa, Campinas, São Paulo, Região Sudeste
+- Rua Benedito Alves Aranha, 130, Campinas, SP | -22.8279791, -47.0812675 | tipo=supermarket | CEP 13084-090 | bairro Barão Geraldo | Supermercados Pague Menos, 130, Rua Benedito Alves Aranha, Barão Geraldo, Campinas, São Paulo, Região Sudeste, 13084-090
+- Avenida John Boyd Dunlop, 8930, Campinas, SP | -22.9393458, -47.1536402 | tipo=tertiary | CEP 13059-587 | bairro Cidade Satélite Iris | Avenida John Boyd Dunlop, Cidade Satélite Iris, Campo Grande, Campinas, São Paulo, Região Sudeste, 13059-587, Brasil
+- Avenida Independência, 2822, Valinhos, SP | -22.9915646, -47.0051662 | tipo=unclassified | CEP 13278-327 | bairro Jardim Panorama | Avenida Independência, Jardim Universo, Jardim Panorama, Valinhos, São Paulo, Região Sudeste, 13278-327, Brasil
