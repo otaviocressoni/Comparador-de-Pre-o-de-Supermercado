@@ -17,3 +17,6 @@ export const cor = {
   avisoTexto: '#8A4300',
   online: '#FDEBD8',
 };
+
+/** Fonte dos títulos e do nome Cotei (escolhida pelo Otavio em 04/12/2026). */
+export const fonteTitulo = 'Fredoka_600SemiBold';

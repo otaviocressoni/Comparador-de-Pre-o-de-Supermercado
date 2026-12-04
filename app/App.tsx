@@ -1,3 +1,4 @@
+import { Fredoka_600SemiBold, useFonts } from '@expo-google-fonts/fredoka';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,6 +28,7 @@ export default function App() {
   const [listas, setListasEstado] = useState<ListaSalva[]>([]);
   const [modo, setModo] = useState<Modo>('loja');
   const [pronto, setPronto] = useState(false);
+  const [fontes] = useFonts({ Fredoka_600SemiBold });
 
   // Abre com o que está no celular e depois tenta baixar preços novos.
   useEffect(() => {
@@ -80,7 +82,7 @@ export default function App() {
     [resultado, origem, maxMercados],
   );
 
-  if (!dados || !pronto) {
+  if (!dados || !pronto || !fontes) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cor.fundo }}>
         <ActivityIndicator color={cor.verde} size="large" />

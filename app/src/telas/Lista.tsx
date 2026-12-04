@@ -39,7 +39,7 @@ export default function Lista({ texto, setTexto, listas, setListas, continuar }:
     <View style={s.tela}>
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
         <View>
-          <Text style={[s.titulo, { color: cor.verde, fontSize: 28 }]} accessibilityRole="header">Cotei</Text>
+          <Text style={[s.titulo, { color: cor.verde, fontSize: 36 }]} accessibilityRole="header">Cotei</Text>
           <Text style={s.suave}>Compare o mercado antes de sair</Text>
         </View>
         {listas.length > 0 && (
