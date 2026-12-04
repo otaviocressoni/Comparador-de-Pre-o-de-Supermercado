@@ -6,8 +6,6 @@
     {"rede": "assai", "nome": "Assaí Ruy Rodrigues", "endereco": "Av. Ruy Rodrigues, 1400", "cidade": "Campinas"},
     {"rede": "assai", "nome": "Assaí Indaiatuba", "endereco": "Av. Francisco de Paula Leite, 2242", "cidade": "Indaiatuba"},
     {"rede": "max", "nome": "Max Atacadista Campinas", "endereco": "Av. Ricardo Bassoli Cezare, 1567 - Jd. das Bandeiras", "cidade": "Campinas"},
-    {"rede": "sams", "nome": "Sam's Club Campinas", "endereco": "Rod. Dom Pedro I, km 132 - Parque Imperador", "cidade": "Campinas"},
-    {"rede": "sams", "nome": "Sam's Club Indaiatuba", "endereco": "Rua Ely Lopes de Souza, 705", "cidade": "Indaiatuba"},
     {"rede": "spani", "nome": "Spani Atacadista Dom Pedro", "endereco": "Av. Dom Pedro (número a confirmar)", "cidade": "Campinas"},
     {"rede": "spani", "nome": "Spani Atacadista", "endereco": "Rua Oswaldo Oscar Barthelson (número a confirmar)", "cidade": "Campinas"},
     {"rede": "carrefour", "nome": "Carrefour", "endereco": "Rua Jacy Teixeira Camargo, 940", "cidade": "Campinas"},

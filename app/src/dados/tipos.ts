@@ -30,4 +30,5 @@ export const NOME_REDE: Record<string, string> = {
   tenda: 'Tenda Atacado',
   giga: 'Giga Atacado',
   atacadao: 'Atacadão',
+  sams: "Sam's Club",
 };

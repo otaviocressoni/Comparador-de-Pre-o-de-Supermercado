@@ -1,5 +1,5 @@
 {
-  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps. Fontes (dez/2026): Tenda = lista oficial de lojas do site (api.tendaatacado.com.br/api/public/branch/all); Atacadão e Giga = pontos de retirada do site (VTEX /api/checkout/pub/pickup-points). Lojas de outras redes, ainda sem preços, ficam em lojas-sem-precos.json.",
+  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps. Fontes (dez/2026): Tenda = lista oficial de lojas do site (api.tendaatacado.com.br/api/public/branch/all); Sam's = guia de lojas + CEP; Atacadão e Giga = pontos de retirada do site (VTEX /api/checkout/pub/pickup-points). Lojas de outras redes, ainda sem preços, ficam em lojas-sem-precos.json.",
   "lojas": [
     {
       "id": "tenda-campinas-amoreiras",
@@ -86,6 +86,26 @@
       "lng": -47.19856,
       "horarios": [["08:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
       "conferir": ["horário"]
+    },
+    {
+      "id": "sams-campinas-dom-pedro",
+      "rede": "sams",
+      "nome": "Sam's Club Campinas",
+      "endereco": "Rod. Dom Pedro I, km 132 - Parque Imperador, Campinas, SP, 13097-100",
+      "lat": -22.84875,
+      "lng": -47.03022,
+      "horarios": [["08:00", "20:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"]],
+      "conferir": ["posição no mapa"]
+    },
+    {
+      "id": "sams-indaiatuba",
+      "rede": "sams",
+      "nome": "Sam's Club Indaiatuba",
+      "endereco": "Rua Ely Lopes de Souza, 705 - Jardim Nova Indaiá, Indaiatuba, SP, 13344-480",
+      "lat": -23.10967,
+      "lng": -47.21747,
+      "horarios": [["08:00", "20:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"], ["08:00", "21:00"]],
+      "conferir": ["posição no mapa"]
     }
   ]
 }
