@@ -14,7 +14,7 @@ import { linkComoChegar } from './src/logica/local';
 import { registrarRecente, type Recente } from './src/logica/recentes';
 import { lerLista } from './src/logica/texto';
 import { cor } from './src/tema';
-import Lista from './src/telas/Lista';
+import Lista, { type Ultima } from './src/telas/Lista';
 import Onde, { type Origem } from './src/telas/Onde';
 import Resultado from './src/telas/Resultado';
 import Sugestoes from './src/telas/Sugestoes';
@@ -23,6 +23,7 @@ type Tela = 'lista' | 'sugestoes' | 'onde' | 'resultado';
 const CHAVE = 'cotei:estado';
 const CHAVE_LISTAS = 'cotei:listas';
 const CHAVE_RECENTES = 'cotei:recentes';
+const CHAVE_ULTIMA = 'cotei:ultima';
 
 export default function App() {
   const [dados, setDados] = useState<DadosPrecos | null>(null);
@@ -35,6 +36,7 @@ export default function App() {
   const [modo, setModo] = useState<Modo>('loja');
   const [excluidas, setExcluidas] = useState<string[]>([]);
   const [recentes, setRecentesEstado] = useState<Recente[]>([]);
+  const [ultima, setUltima] = useState<Ultima | null>(null);
   const [pronto, setPronto] = useState(false);
   const [fontes] = useFonts({
     Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold,
@@ -54,6 +56,8 @@ export default function App() {
         if (Array.isArray(salvo.excluidas)) setExcluidas(salvo.excluidas);
         const rs = JSON.parse((await AsyncStorage.getItem(CHAVE_RECENTES)) ?? '[]');
         if (Array.isArray(rs)) setRecentesEstado(rs);
+        const ul = JSON.parse((await AsyncStorage.getItem(CHAVE_ULTIMA)) ?? 'null');
+        if (ul && typeof ul.total === 'number') setUltima(ul);
         const ls = JSON.parse((await AsyncStorage.getItem(CHAVE_LISTAS)) ?? '[]');
         if (Array.isArray(ls)) setListasEstado(ls);
       } catch {}
@@ -109,10 +113,17 @@ export default function App() {
   );
 
   // O mercado que ganhou a busca entra nos recentes.
-  const vencedora = resultado?.lojas[0]?.encontrados ? resultado.lojas[0].loja : null;
+  const vencedora = resultado?.lojas[0]?.encontrados ? resultado.lojas[0] : null;
   useEffect(() => {
-    if (vencedora) lembrar(vencedora, 'buscou');
-  }, [vencedora?.id]);
+    if (vencedora) lembrar(vencedora.loja, 'buscou');
+  }, [vencedora?.loja.id]);
+  // E fica guardado como "última cotação" na tela da lista.
+  useEffect(() => {
+    if (!vencedora || modo !== 'loja') return;
+    const u = { loja: vencedora.loja.nome, total: vencedora.total, quando: new Date().toISOString() };
+    setUltima(u);
+    AsyncStorage.setItem(CHAVE_ULTIMA, JSON.stringify(u)).catch(() => {});
+  }, [vencedora?.loja.id, vencedora?.total, modo]);
 
   if (!dados || !pronto || !fontes) {
     return (
@@ -132,6 +143,7 @@ export default function App() {
           listas={listas}
           setListas={setListas}
           produtos={produtos}
+          ultima={ultima}
           ir={setTela}
           comparar={() => setTela('onde')}
         />
