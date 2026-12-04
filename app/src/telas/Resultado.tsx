@@ -4,14 +4,20 @@ import { Aviso, Cabecalho, Segmentos, Selo, s } from '../componentes';
 import { quando } from '../dados/fonte';
 import { NOME_REDE, type DadosPrecos } from '../dados/tipos';
 import { km, reais, type Comparacao, type Escolha, type Modo, type ResultadoLoja } from '../logica/comparar';
+import type { Divisao } from '../logica/dividir';
 import { linkComoChegar } from '../logica/local';
 import { cor } from '../tema';
 
 const rede = (r: string) => NOME_REDE[r] ?? r;
 
-export default function Resultado({ dados, resultado, modo, setModo, voltar }: {
-  dados: DadosPrecos; resultado: Comparacao; modo: Modo; setModo: (m: Modo) => void; voltar: () => void;
+export default function Resultado({ dados, resultado, divisao, maxMercados, modo, setModo, voltar }: {
+  dados: DadosPrecos; resultado: Comparacao; divisao: Divisao | null; maxMercados: number;
+  modo: Modo; setModo: (m: Modo) => void; voltar: () => void;
 }) {
+  const dividir = maxMercados > 1 && divisao != null;
+  /** Em que rede cada item é comprado, quando a compra é dividida. */
+  const ondeComprar: Record<number, string> = {};
+  if (dividir) for (const p of divisao.partes) for (const i of p.itens) ondeComprar[i] = p.loja.rede;
   const [aba, setAba] = useState<'produto' | 'mercado'>('produto');
   const { lojas, itens, fechadas } = resultado;
   const [lojaAberta, setLojaAberta] = useState(0);
@@ -43,26 +49,41 @@ export default function Resultado({ dados, resultado, modo, setModo, voltar }: {
           </Aviso>
         ) : (
           <>
-            <Pressable
-              onPress={() => Linking.openURL(linkComoChegar(melhor.loja))}
-              accessibilityRole="link"
-              accessibilityHint="Abre o caminho no Google Maps"
-              style={{ backgroundColor: cor.verde, borderRadius: 16, padding: 16, gap: 6 }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.5, color: cor.verdeTexto }}>
-                MAIS BARATO PARA SUA LISTA
-              </Text>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                <Text style={{ fontSize: 20, fontWeight: '700', color: '#FFFFFF', flex: 1 }}>{melhor.loja.nome}</Text>
-                <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF' }}>{reais(melhor.total)}</Text>
-              </View>
-              <Text style={{ fontSize: 13, color: '#E4F2E9' }}>
-                {km(melhor.distanciaKm)} · {melhor.encontrados} de {itens.length} itens com preço
-              </Text>
-              <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFFFFF', marginTop: 4 }}>Como chegar ›</Text>
-            </Pressable>
+            {dividir ? (
+              <CartaoDivisao d={divisao} totalItens={itens.length} melhor={melhor} />
+            ) : (
+              <Pressable
+                onPress={() => Linking.openURL(linkComoChegar(melhor.loja))}
+                accessibilityRole="link"
+                accessibilityHint="Abre o caminho no Google Maps"
+                style={{ backgroundColor: cor.verde, borderRadius: 16, padding: 16, gap: 6 }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.5, color: cor.verdeTexto }}>
+                  MAIS BARATO PARA SUA LISTA
+                </Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+                  <Text style={{ fontSize: 20, fontWeight: '700', color: '#FFFFFF', flex: 1 }}>{melhor.loja.nome}</Text>
+                  <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF' }}>{reais(melhor.total)}</Text>
+                </View>
+                <Text style={{ fontSize: 13, color: '#E4F2E9' }}>
+                  {km(melhor.distanciaKm)} · {melhor.encontrados} de {itens.length} itens com preço
+                </Text>
+                <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFFFFF', marginTop: 4 }}>Como chegar ›</Text>
+              </Pressable>
+            )}
 
-            {melhor.faltando > 0 && (
+            {!dividir && divisao && (
+              <Aviso>
+                Dividindo em {divisao.partes.length} mercados: <Text style={{ fontWeight: '700' }}>{reais(divisao.total)}</Text>.
+                {divisao.economia > 0 ? ` Economia de ${reais(divisao.economia)}` : ' Acha mais itens'} com +{km(divisao.kmAMais)}.
+                Escolha “Até {divisao.partes.length}” na tela anterior para ver como.
+              </Aviso>
+            )}
+            {maxMercados > 1 && !divisao && lojas.length > 1 && (
+              <Text style={s.suave}>Dividir a compra não sai mais barato para essa lista.</Text>
+            )}
+
+            {!dividir && melhor.faltando > 0 && (
               <Aviso>
                 {melhor.faltando === 1 ? '1 item não foi encontrado' : `${melhor.faltando} itens não foram encontrados`} nesse
                 mercado e não entrou no total. Veja em “Por produto”.
@@ -71,6 +92,9 @@ export default function Resultado({ dados, resultado, modo, setModo, voltar }: {
 
             {lojas.length > 1 && (
               <View style={s.cartao}>
+                {dividir && (
+                  <Text style={[s.suave, { paddingHorizontal: 14, paddingTop: 10 }]}>Comprando tudo em um mercado só:</Text>
+                )}
                 {lojas.map((l, n) => (
                   <LinhaLoja key={l.loja.id} l={l} n={n} total={itens.length} melhor={n === 0} />
                 ))}
@@ -115,7 +139,10 @@ export default function Resultado({ dados, resultado, modo, setModo, voltar }: {
                       {opcoes.map(({ rede: rd, e }) => (
                         <View key={rd} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
                           <View style={{ flex: 1, gap: 2 }}>
-                            <Text style={{ fontSize: 12, fontWeight: '600', color: cor.suave }}>{rede(rd)}</Text>
+                            <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                              <Text style={{ fontSize: 12, fontWeight: '600', color: cor.suave }}>{rede(rd)}</Text>
+                              {ondeComprar[n] === rd && <Selo texto="Comprar aqui" />}
+                            </View>
                             <Text style={{ fontSize: 13, color: e ? cor.texto : cor.suave }}>
                               {e ? e.produto.nome : 'Não encontrado'}
                             </Text>
@@ -137,7 +164,13 @@ export default function Resultado({ dados, resultado, modo, setModo, voltar }: {
                 })}
               </View>
             ) : (
-              <PorMercado lojas={lojas} resultado={resultado} sel={Math.min(lojaAberta, lojas.length - 1)} setSel={setLojaAberta} />
+              <PorMercado
+                lojas={dividir ? divisao.partes.map((p) => lojas.find((l) => l.loja.id === p.loja.id) as ResultadoLoja) : lojas}
+                divisao={dividir ? divisao : null}
+                resultado={resultado}
+                sel={lojaAberta}
+                setSel={setLojaAberta}
+              />
             )}
 
             <Text style={[s.suave, { textAlign: 'center' }]}>
@@ -185,17 +218,21 @@ function LinhaLoja({ l, n, total, melhor }: { l: ResultadoLoja; n: number; total
   );
 }
 
-function PorMercado({ lojas, resultado, sel, setSel }: {
-  lojas: ResultadoLoja[]; resultado: Comparacao; sel: number; setSel: (n: number) => void;
+function PorMercado({ lojas, divisao, resultado, sel: selBruto, setSel }: {
+  lojas: ResultadoLoja[]; divisao: Divisao | null; resultado: Comparacao; sel: number; setSel: (n: number) => void;
 }) {
+  const sel = Math.min(selBruto, lojas.length - 1);
   const l = lojas[sel];
+  const parte = divisao?.partes.find((p) => p.loja.id === l.loja.id);
+  const indices = parte ? parte.itens : resultado.itens.map((_, i) => i);
   return (
     <View style={{ gap: 10 }}>
       {lojas.length > 1 && (
         <Segmentos opcoes={lojas.map((x, i) => ({ valor: i, texto: rede(x.loja.rede) }))} valor={sel} onChange={setSel} />
       )}
       <View style={s.cartao}>
-        {resultado.itens.map((r, n) => {
+        {indices.map((i, n) => {
+          const r = resultado.itens[i];
           const e = r.porRede[l.loja.rede];
           return (
             <View
@@ -218,9 +255,47 @@ function PorMercado({ lojas, resultado, sel, setSel }: {
         })}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 14, borderTopWidth: 1, borderTopColor: cor.linha }}>
           <Text style={{ fontSize: 15, fontWeight: '700', color: cor.texto }}>Total</Text>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: cor.texto }}>{reais(l.total)}</Text>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: cor.texto }}>{reais(parte ? parte.subtotal : l.total)}</Text>
         </View>
       </View>
+      <Pressable onPress={() => Linking.openURL(linkComoChegar(l.loja))} style={s.botaoSecundario} accessibilityRole="link">
+        <Text style={s.botaoSecundarioTexto}>Como chegar ao {l.loja.nome} ›</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function CartaoDivisao({ d, totalItens, melhor }: { d: Divisao; totalItens: number; melhor: ResultadoLoja }) {
+  return (
+    <View style={{ backgroundColor: cor.verde, borderRadius: 16, padding: 16, gap: 10 }}>
+      <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.5, color: cor.verdeTexto }}>
+        MAIS BARATO DIVIDINDO EM {d.partes.length} MERCADOS
+      </Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <Text style={{ fontSize: 15, color: '#E4F2E9' }}>{d.encontrados} de {totalItens} itens com preço</Text>
+        <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF' }}>{reais(d.total)}</Text>
+      </View>
+      {d.partes.map((p) => (
+        <Pressable
+          key={p.loja.id}
+          onPress={() => Linking.openURL(linkComoChegar(p.loja))}
+          accessibilityRole="link"
+          accessibilityHint="Abre o caminho no Google Maps"
+          style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12, gap: 2 }}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF', flex: 1 }}>{p.loja.nome}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>{reais(p.subtotal)}</Text>
+          </View>
+          <Text style={{ fontSize: 13, color: '#E4F2E9' }}>
+            {p.itens.length} {p.itens.length === 1 ? 'item' : 'itens'} · {km(p.distanciaKm)} · Como chegar ›
+          </Text>
+        </Pressable>
+      ))}
+      <Text style={{ fontSize: 13, color: '#FFFFFF' }}>
+        {d.economia > 0 ? `Economia de ${reais(d.economia)}` : 'Acha mais itens'} em relação a comprar tudo no {melhor.loja.nome}
+        {' '}· +{km(d.kmAMais)} de caminho
+      </Text>
     </View>
   );
 }

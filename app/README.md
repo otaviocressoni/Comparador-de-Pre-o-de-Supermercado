@@ -10,7 +10,11 @@ Feito com Expo (React Native): hoje sai para Android, e o mesmo código serve pa
 3. **Resultado**: total por mercado (o mais barato em destaque), abas "Por produto" e "Por mercado",
    e "Como chegar" abre o Google Maps.
 
-Sem login: a lista fica guardada no próprio celular.
+Sem login: a lista fica guardada no próprio celular. Dá para salvar até 2 listas com nome.
+
+**Dividir a compra** (`src/logica/dividir.ts`): com "Até 2" ou "Até 3", cada item vai para o mais
+barato entre os mercados escolhidos; mostra a economia e os km a mais (caminho em linha reta, na
+melhor ordem). Com "Só 1", o app avisa quanto economizaria dividindo.
 
 ## De onde vêm os preços
 

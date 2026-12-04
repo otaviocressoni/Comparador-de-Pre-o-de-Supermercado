@@ -85,3 +85,29 @@ test('funciona com o arquivo de preços real', () => {
     assert.ok(Object.values(r.porRede).some(Boolean), `nada para ${t}`);
   }
 });
+
+test('dividir a compra pega o mais barato de cada item entre 2 mercados', async () => {
+  const { melhorDivisao } = await import('../src/logica/dividir.ts');
+  const origem = { lat: -22.91, lng: -47.06 };
+  const c = comparar(lerLista('arroz\nleite'), dados, produtos, origem, 5);
+  // Giga: arroz 22,00 + leite 5,29 = 27,29 (melhor sozinho). Tenda: arroz 24,50, leite 5,49.
+  assert.equal(melhorDivisao(c, origem, 2), null, 'Giga já é o mais barato nos dois itens');
+  const c2 = comparar(lerLista('arroz camil 5kg\nleite'), dados, produtos, origem, 5);
+  // Tenda arroz Camil 24,50 < Giga 25,90; Giga leite 5,29 < Tenda 5,49
+  const d = melhorDivisao(c2, origem, 3);
+  assert.ok(d);
+  assert.equal(d.partes.length, 2);
+  assert.equal(d.total, 29.79);
+  assert.equal(d.economia, 0.2);
+  assert.equal(melhorDivisao(c2, origem, 1), null);
+});
+
+test('listas salvas: até 2, mesmo nome atualiza, terceira precisa substituir', async () => {
+  const { salvarLista } = await import('../src/logica/listas.ts');
+  let l = salvarLista([], { nome: 'Mês', texto: 'arroz' })!;
+  l = salvarLista(l, { nome: 'Semana', texto: 'pão' })!;
+  assert.equal(l.length, 2);
+  assert.equal(salvarLista(l, { nome: 'Festa', texto: 'carvão' }), null);
+  assert.deepEqual(salvarLista(l, { nome: 'Festa', texto: 'carvão' }, 'Semana')!.map((x) => x.nome), ['Mês', 'Festa']);
+  assert.equal(salvarLista(l, { nome: 'mês', texto: 'feijão' })![0].texto, 'feijão');
+});
