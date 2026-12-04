@@ -6,12 +6,14 @@ import argparse
 import sys
 
 from . import banco
-from .mercados import atacadao, giga, sams, tenda
+from .mercados import atacadao, giga, paguemenos, sams, savegnago, tenda
 
 # Os mais rápidos primeiro, para o Tenda (o mais demorado) nunca deixar os outros sem coleta.
 MERCADOS = {
     "giga": lambda a: giga.coletar(),
     "sams": lambda a: sams.coletar(),
+    "savegnago": lambda a: savegnago.coletar(),
+    "paguemenos": lambda a: paguemenos.coletar(),
     "atacadao": lambda a: atacadao.coletar(),
     "tenda": lambda a: tenda.coletar(por_noite=a.tenda_por_noite),
 }

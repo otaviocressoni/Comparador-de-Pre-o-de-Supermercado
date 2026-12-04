@@ -1,5 +1,5 @@
 {
-  "_leia": "Lojas de grandes redes em Campinas, Valinhos, Vinhedo e Indaiatuba que AINDA NÃO têm preços. O app não mostra estas lojas. Quando uma rede passar a ter preços, a loja vai para lojas.json com posição no mapa e horário. Fonte: guia de lojas tiendeo.com.br (dez/2026); lista incompleta e a conferir (Savegnago tem mais lojas em Campinas; Pão de Açúcar e Dalben ainda não mapeados).",
+  "_leia": "Lojas de grandes redes em Campinas, Valinhos, Vinhedo, Indaiatuba e Araras que AINDA NÃO têm preços. O app não mostra estas lojas. Quando uma rede passar a ter preços, a loja vai para lojas.json com posição no mapa e horário. Fonte: guia de lojas tiendeo.com.br (dez/2026); lista incompleta e a conferir (Pão de Açúcar e Dalben ainda não mapeados; Delta e Cubatão não têm loja online, só encarte).",
   "lojas": [
     {"rede": "assai", "nome": "Assaí Senador Saraiva", "endereco": "Av. Senador Saraiva, 835", "cidade": "Campinas"},
     {"rede": "assai", "nome": "Assaí Abolição", "endereco": "Rua da Abolição, 2013", "cidade": "Campinas"},
@@ -26,12 +26,8 @@
     {"rede": "enxuto", "nome": "Enxuto Dunlop", "endereco": "Av. John Boyd Dunlop, 440 - Jardim Aurélia", "cidade": "Campinas"},
     {"rede": "enxuto", "nome": "Enxuto Martinho Calsavara", "endereco": "Rua Martinho Calsavara, 192", "cidade": "Campinas"},
     {"rede": "enxuto", "nome": "Enxuto Vila Brandina", "endereco": "Av. Rotary, 155 - Vila Brandina", "cidade": "Campinas"},
-    {"rede": "pague-menos", "nome": "Pague Menos Mirandópolis", "endereco": "Av. Mirandópolis, 860", "cidade": "Campinas"},
-    {"rede": "pague-menos", "nome": "Pague Menos Baden Powell", "endereco": "Av. Baden Powell, 2026", "cidade": "Campinas"},
-    {"rede": "pague-menos", "nome": "Pague Menos Benedito Alves Aranha", "endereco": "Rua Benedito Alves Aranha, 130", "cidade": "Campinas"},
-    {"rede": "pague-menos", "nome": "Pague Menos Dunlop", "endereco": "Av. John Boyd Dunlop, 8930", "cidade": "Campinas"},
-    {"rede": "pague-menos", "nome": "Pague Menos Valinhos", "endereco": "Av. Independência, 2822", "cidade": "Valinhos"},
-    {"rede": "savegnago", "nome": "Savegnago", "endereco": "Rua Dom Aloisio Lorscheider, 225 (CEP 13068-301)", "cidade": "Campinas"},
+    {"rede": "delta", "nome": "Delta Supermercados Araras", "endereco": "Rua das Esmeraldas, 18 - Jardim Santa Cruz", "cidade": "Araras", "lat": -22.36165, "lng": -47.38929},
+    {"rede": "cubatao", "nome": "Supermercado Cubatão Araras", "endereco": "Av. Presidente Castello Branco, 190 - Narciso Gomes", "cidade": "Araras", "lat": -22.37943, "lng": -47.38859},
     {"rede": "goodbom", "nome": "GoodBom Almeida Garret", "endereco": "Av. Almeida Garret, 1881", "cidade": "Campinas"},
     {"rede": "goodbom", "nome": "GoodBom Couto de Barros", "endereco": "Av. Antônio Carlos Couto de Barros, 1828", "cidade": "Campinas"}
   ]
