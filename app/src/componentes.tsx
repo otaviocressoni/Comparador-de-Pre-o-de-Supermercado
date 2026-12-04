@@ -189,7 +189,7 @@ export function Logo({ tamanho = 28 }: { tamanho?: number }) {
         <Path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke={cor.verde} strokeWidth={2} strokeLinejoin="round" fill="none" />
         <Path d="m7.5 9.5 2 2 4-4" stroke={cor.verde} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Svg>
-      <Text style={{ fontFamily: fonteTitulo, fontSize: tamanho, color: cor.verde, letterSpacing: -0.3 }}>cotei</Text>
+      <Text style={{ fontFamily: fonteTitulo, fontSize: tamanho, color: cor.verde, letterSpacing: -0.3 }}>Cotei</Text>
     </View>
   );
 }
