@@ -6,7 +6,9 @@ Feito com Expo (React Native): hoje sai para Android, e o mesmo código serve pa
 ## Como funciona
 
 1. **Lista**: a pessoa escreve a lista (um item por linha, ex.: `2 arroz 5kg`).
-2. **De onde você sai**: localização do celular ou endereço, e a distância máxima (1 a 10 km).
+2. **De onde você sai**: localização do celular, endereço ou ponto escolhido no mapa (OpenStreetMap,
+   grátis; o Leaflet vai embutido em `src/logica/leaflet-embutido.ts`, gerado por `scripts/embutir-leaflet.mjs`),
+   e a distância máxima (1 a 10 km).
 3. **Resultado**: total por mercado (o mais barato em destaque), abas "Por produto" e "Por mercado",
    e "Como chegar" abre o Google Maps.
 
