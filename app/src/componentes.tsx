@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text as RNText, TextInput as RNTextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
-import { cor, corRede, fonte, fontePara, fonteTitulo } from './tema';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { cor, fonte, fontePara, fonteTitulo } from './tema';
 
 /** Texto com a fonte do app: troca o fontWeight pela fonte Outfit do mesmo peso (no Android o peso sozinho não funciona). */
 export function Text({ style, ...props }: TextProps) {
@@ -101,16 +102,14 @@ export const s = StyleSheet.create({
   rotulo: { fontSize: 14, fontWeight: '600', color: cor.texto },
   suave: { fontSize: 13, color: cor.suave, lineHeight: 18 },
   cartao: { backgroundColor: cor.cartao, borderWidth: 1, borderColor: cor.linha, borderRadius: 14, overflow: 'hidden' },
-  faixa: { backgroundColor: cor.verdeCabecalho, marginHorizontal: -20, marginTop: -44, paddingHorizontal: 20, paddingTop: 50 },
   entrada: {
     borderWidth: 1, borderColor: cor.borda, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
     fontSize: 15, color: cor.texto, backgroundColor: cor.cartao,
   },
   botao: {
     minHeight: 56, borderRadius: 14, backgroundColor: cor.verde, alignItems: 'center', justifyContent: 'center', paddingVertical: 8,
-    shadowColor: cor.verde, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4,
   },
-  botaoDesativado: { backgroundColor: '#8FB7A0' },
+  botaoDesativado: { backgroundColor: '#9DB8A6' },
   botaoTexto: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
   botaoSub: { color: cor.verdeTexto, fontSize: 12, marginTop: 2 },
   botaoSecundario: {
@@ -127,45 +126,70 @@ export const s = StyleSheet.create({
   seloTexto: { fontSize: 11, fontWeight: '600' },
   aviso: { backgroundColor: cor.avisoFundo, borderColor: cor.avisoBorda, borderWidth: 1, borderRadius: 12, padding: 12 },
   avisoTexto: { fontSize: 13, lineHeight: 18, color: cor.texto },
-  sombra: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
-  icone: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  secao: { fontSize: 12, fontWeight: '600', letterSpacing: 0.6, color: cor.suave, textTransform: 'uppercase' },
   abas: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: cor.linha, backgroundColor: cor.cartao },
   pilula: {
     minHeight: 38, borderRadius: 99, borderWidth: 1, borderColor: cor.borda, backgroundColor: cor.cartao,
     paddingHorizontal: 13, justifyContent: 'center',
   },
-  pilulaAtiva: { backgroundColor: cor.verdeClaro, borderColor: cor.verde },
+  pilulaAtiva: { backgroundColor: cor.verdeClaro, borderColor: cor.verdeBorda },
   pilulaTexto: { fontSize: 14, color: cor.texto },
   pilulaTextoAtiva: { color: cor.verdeEscuro, fontWeight: '600' },
 });
 
 export type AbaApp = 'lista' | 'sugestoes' | 'onde';
 
+const ICONES: Record<AbaApp, (c: string) => ReactNode> = {
+  lista: (c) => <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke={c} strokeWidth={2} strokeLinecap="round" />,
+  sugestoes: (c) => (
+    <Path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z" stroke={c} strokeWidth={2} strokeLinejoin="round" fill="none" />
+  ),
+  onde: (c) => (
+    <>
+      <Path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" stroke={c} strokeWidth={2} strokeLinejoin="round" fill="none" />
+      <Circle cx={12} cy={10} r={2.5} stroke={c} strokeWidth={2} fill="none" />
+    </>
+  ),
+};
+
 /** Abas de baixo: Lista, Sugestões e Mercados. */
 export function Abas({ atual, ir }: { atual: AbaApp; ir: (a: AbaApp) => void }) {
-  const abas: { id: AbaApp; texto: string; icone: string }[] = [
-    { id: 'lista', texto: 'Lista', icone: '📝' },
-    { id: 'sugestoes', texto: 'Sugestões', icone: '✨' },
-    { id: 'onde', texto: 'Mercados', icone: '📍' },
+  const abas: { id: AbaApp; texto: string }[] = [
+    { id: 'lista', texto: 'Lista' },
+    { id: 'sugestoes', texto: 'Sugestões' },
+    { id: 'onde', texto: 'Mercados' },
   ];
   return (
     <View style={s.abas} accessibilityRole="tablist">
       {abas.map((a) => {
         const ativa = a.id === atual;
+        const c = ativa ? cor.verde : cor.suave;
         return (
           <Pressable
             key={a.id}
             onPress={() => ir(a.id)}
             accessibilityRole="tab"
             accessibilityState={{ selected: ativa }}
-            style={{ flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 10, gap: 2 }}
+            style={{ flex: 1, alignItems: 'center', paddingTop: 10, paddingBottom: 12, gap: 3 }}
           >
-            <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: ativa ? cor.verde : 'transparent', marginBottom: 3 }} />
-            <Text style={{ fontSize: 16, opacity: ativa ? 1 : 0.6 }}>{a.icone}</Text>
-            <Text style={{ fontSize: 12, fontWeight: ativa ? '700' : '400', color: ativa ? cor.verde : cor.suave }}>{a.texto}</Text>
+            <Svg width={22} height={22} viewBox="0 0 24 24">{ICONES[a.id](c)}</Svg>
+            <Text style={{ fontSize: 12, fontWeight: ativa ? '700' : '400', color: c }}>{a.texto}</Text>
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/** Marca: etiqueta de preço com ✓ (o mesmo desenho do ícone) + "cotei". */
+export function Logo({ tamanho = 28 }: { tamanho?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} accessibilityRole="header" accessibilityLabel="Cotei">
+      <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24">
+        <Path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke={cor.verde} strokeWidth={2} strokeLinejoin="round" fill="none" />
+        <Path d="m7.5 9.5 2 2 4-4" stroke={cor.verde} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </Svg>
+      <Text style={{ fontFamily: fonteTitulo, fontSize: tamanho, color: cor.verde, letterSpacing: -0.3 }}>cotei</Text>
     </View>
   );
 }
@@ -185,11 +209,11 @@ export function Pilula({ texto, ativa, onPress, rotulo }: { texto: string; ativa
   );
 }
 
-/** Selo quadrado com as iniciais da rede, na cor dela. */
+/** Selo redondo com as iniciais da rede. */
 export function SeloRede({ rede, tamanho = 34 }: { rede: string; tamanho?: number }) {
   return (
-    <View style={{ width: tamanho, height: tamanho, borderRadius: 10, backgroundColor: corRede[rede] ?? cor.suave, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>{rede.slice(0, 2).toUpperCase()}</Text>
+    <View style={{ width: tamanho, height: tamanho, borderRadius: tamanho / 2, backgroundColor: cor.cinza, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: cor.texto, fontWeight: '700', fontSize: 12 }}>{rede.slice(0, 2).toUpperCase()}</Text>
     </View>
   );
 }
@@ -204,12 +228,12 @@ export function Numero({ valor, legenda, destaque }: { valor: string; legenda: s
   );
 }
 
-/** Faixa verde no topo das telas, com título e uma linha de apoio. */
+/** Título da tela com uma linha de apoio. */
 export function Faixa({ titulo, sub }: { titulo: string; sub?: string }) {
   return (
-    <View style={[s.faixa, { paddingBottom: 20, gap: 2 }]}>
-      <Text style={[s.titulo, { color: '#FFFFFF' }]} accessibilityRole="header">{titulo}</Text>
-      {sub ? <Text style={{ fontSize: 13, color: '#D5EBDD' }}>{sub}</Text> : null}
+    <View style={{ gap: 2 }}>
+      <Text style={s.titulo} accessibilityRole="header">{titulo}</Text>
+      {sub ? <Text style={s.suave}>{sub}</Text> : null}
     </View>
   );
 }

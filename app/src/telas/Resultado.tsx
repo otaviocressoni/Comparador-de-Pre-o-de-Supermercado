@@ -33,57 +33,51 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
   return (
     <View style={s.tela}>
       <ScrollView contentContainerStyle={s.conteudo}>
-        <View style={[s.faixa, { paddingBottom: 18, gap: 12 }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Pressable onPress={voltar} accessibilityRole="button" accessibilityLabel="Voltar" style={s.voltar} hitSlop={8}>
-                <Text style={[s.voltarTexto, { color: '#FFFFFF' }]}>‹</Text>
-              </Pressable>
-              <Text style={[s.titulo, { color: '#FFFFFF' }]} accessibilityRole="header">Resultado</Text>
-            </View>
-            <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 10, padding: 3 }}>
-              {(['loja', 'online'] as const).map((m) => (
-                <Pressable
-                  key={m}
-                  onPress={() => setModo(m)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: modo === m }}
-                  style={{ paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: 8, backgroundColor: modo === m ? '#FFFFFF' : 'transparent' }}
-                >
-                  <Text style={{ fontSize: 13, fontWeight: modo === m ? '600' : '400', color: modo === m ? cor.verdeEscuro : '#FFFFFF' }}>
-                    {m === 'loja' ? 'Na loja' : 'Online'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Pressable onPress={voltar} accessibilityRole="button" accessibilityLabel="Voltar" style={s.voltar} hitSlop={8}>
+              <Text style={s.voltarTexto}>‹</Text>
+            </Pressable>
+            <Text style={s.titulo} accessibilityRole="header">Resultado</Text>
           </View>
-          {!melhor ? null : dividir ? (
-            <CartaoDivisao d={divisao} totalItens={itens.length} melhor={melhor} comoChegar={comoChegar} />
-          ) : (
-            <View style={{ gap: 4 }}>
-              <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.6, color: cor.verdeTexto }}>MAIS BARATO PARA SUA LISTA</Text>
-              <Text style={{ fontSize: 21, fontWeight: '700', color: '#FFFFFF' }}>{melhor.loja.nome}</Text>
-              <Text style={{ fontSize: 38, fontWeight: '800', color: '#FFFFFF', lineHeight: 44 }}>{reais(melhor.total)}</Text>
-              {economia > 0 && (
-                <View style={{ alignSelf: 'flex-start', backgroundColor: cor.amarelo, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 }}>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: cor.amareloTexto }}>💰 Economia de até {reais(economia)}</Text>
-                </View>
-              )}
-              <Pressable
-                onPress={() => comoChegar(melhor.loja)}
-                accessibilityRole="link"
-                accessibilityHint="Abre o caminho no Google Maps"
-                style={{
-                  marginTop: 8, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 12, paddingHorizontal: 12, minHeight: 44,
-                  flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                }}
-              >
-                <Text style={{ fontSize: 14, color: '#FFFFFF' }}>📍 {km(melhor.distanciaKm)} · {melhor.encontrados}/{itens.length} itens</Text>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>Como chegar ›</Text>
-              </Pressable>
-            </View>
-          )}
+          <View style={{ width: 150 }}>
+            <Segmentos
+              opcoes={[{ valor: 'loja', texto: 'Na loja' }, { valor: 'online', texto: 'Online' }]}
+              valor={modo}
+              onChange={setModo}
+            />
+          </View>
         </View>
+
+        {melhor && (
+          <View style={{ backgroundColor: cor.verdeClaro, borderWidth: 1, borderColor: cor.verdeBorda, borderRadius: 16, padding: 16, gap: 4 }}>
+            {dividir ? (
+              <CartaoDivisao d={divisao} totalItens={itens.length} melhor={melhor} comoChegar={comoChegar} />
+            ) : (
+              <>
+                <Text style={s.secao}>Mais barato para sua lista</Text>
+                <Text style={{ fontSize: 19, fontWeight: '700', color: cor.texto }}>{melhor.loja.nome}</Text>
+                <Text style={{ fontSize: 36, fontWeight: '700', color: cor.verde, lineHeight: 42 }}>{reais(melhor.total)}</Text>
+                <Text style={{ fontSize: 13, color: cor.suave }}>
+                  {km(melhor.distanciaKm)} · {melhor.encontrados} de {itens.length} itens com preço
+                  {economia > 0 ? ' · ' : ''}
+                  {economia > 0 && <Text style={{ fontWeight: '700', color: cor.verde }}>economia de até {reais(economia)}</Text>}
+                </Text>
+                <Pressable
+                  onPress={() => comoChegar(melhor.loja)}
+                  accessibilityRole="link"
+                  accessibilityHint="Abre o caminho no Google Maps"
+                  style={({ pressed }) => [{
+                    marginTop: 10, backgroundColor: pressed ? cor.verdeEscuro : cor.verde, borderRadius: 12, minHeight: 46,
+                    alignItems: 'center', justifyContent: 'center',
+                  }]}
+                >
+                  <Text style={{ fontSize: 15, fontWeight: '600', color: '#FFFFFF' }}>Como chegar</Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        )}
 
         {!melhor ? (
           <Aviso>
@@ -111,7 +105,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
             )}
 
             {lojas.length > 1 && (
-              <Text style={[s.rotulo, { fontWeight: '700', fontSize: 15 }]}>🏆  Ranking dos mercados</Text>
+              <Text style={s.secao}>Ranking dos mercados</Text>
             )}
             {lojas.length > 1 && (
               <View style={s.cartao}>
@@ -316,12 +310,10 @@ function CartaoDivisao({ d, totalItens, melhor, comoChegar }: {
 }) {
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0.5, color: cor.verdeTexto }}>
-        MAIS BARATO DIVIDINDO EM {d.partes.length} MERCADOS
-      </Text>
+      <Text style={s.secao}>Mais barato dividindo em {d.partes.length} mercados</Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Text style={{ fontSize: 15, color: '#E4F2E9' }}>{d.encontrados} de {totalItens} itens com preço</Text>
-        <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF' }}>{reais(d.total)}</Text>
+        <Text style={{ fontSize: 14, color: cor.suave }}>{d.encontrados} de {totalItens} itens com preço</Text>
+        <Text style={{ fontSize: 28, fontWeight: '700', color: cor.verde }}>{reais(d.total)}</Text>
       </View>
       {d.partes.map((p) => (
         <Pressable
@@ -329,18 +321,18 @@ function CartaoDivisao({ d, totalItens, melhor, comoChegar }: {
           onPress={() => comoChegar(p.loja)}
           accessibilityRole="link"
           accessibilityHint="Abre o caminho no Google Maps"
-          style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12, gap: 2 }}
+          style={{ backgroundColor: cor.cartao, borderWidth: 1, borderColor: cor.verdeBorda, borderRadius: 12, padding: 12, gap: 2 }}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF', flex: 1 }}>{p.loja.nome}</Text>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: '#FFFFFF' }}>{reais(p.subtotal)}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: cor.texto, flex: 1 }}>{p.loja.nome}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: cor.texto }}>{reais(p.subtotal)}</Text>
           </View>
-          <Text style={{ fontSize: 13, color: '#E4F2E9' }}>
+          <Text style={{ fontSize: 13, color: cor.suave }}>
             {p.itens.length} {p.itens.length === 1 ? 'item' : 'itens'} · {km(p.distanciaKm)} · Como chegar ›
           </Text>
         </Pressable>
       ))}
-      <Text style={{ fontSize: 13, color: '#FFFFFF' }}>
+      <Text style={{ fontSize: 13, color: cor.texto }}>
         {d.economia > 0 ? `Economia de ${reais(d.economia)}` : 'Acha mais itens'} em relação a comprar tudo no {melhor.loja.nome}
         {' '}· +{km(d.kmAMais)} de caminho
       </Text>

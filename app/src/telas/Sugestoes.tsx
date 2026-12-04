@@ -5,7 +5,7 @@ import { Abas, Botao, Faixa, Pilula, s, Text, type AbaApp } from '../componentes
 import { BASICOS, CATEGORIAS } from '../logica/categorias';
 import { adicionar, remover, temNaLista } from '../logica/itens';
 import { lerLista } from '../logica/texto';
-import { cor, corCategoria } from '../tema';
+import { cor } from '../tema';
 
 export default function Sugestoes({ texto, setTexto, ir, comparar }: {
   texto: string; setTexto: (t: string) => void; ir: (a: AbaApp) => void; comparar: () => void;
@@ -34,10 +34,7 @@ export default function Sugestoes({ texto, setTexto, ir, comparar }: {
         </ScrollView>
         {grupos.map((c) => (
           <View key={c.id} style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={[s.icone, { backgroundColor: corCategoria[c.id] ?? '#FFF6D9' }]}><Text style={{ fontSize: 15 }}>{c.icone}</Text></View>
-              <Text style={[s.rotulo, { fontWeight: '700' }]}>{c.nome}</Text>
-            </View>
+            <Text style={s.secao}>{c.nome}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {c.sugestoes.map((nome) => {
                 const tem = temNaLista(itens, nome);

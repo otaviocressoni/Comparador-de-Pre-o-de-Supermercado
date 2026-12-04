@@ -1,36 +1,23 @@
-// Cores e medidas das telas aprovadas (protótipo de 01/12/2026).
+// Cores: visual "Branco e verde" escolhido pelo Otavio em 04/12/2026.
 export const cor = {
-  verde: '#17703F',
-  verdeEscuro: '#0F5730',
-  verdeClaro: '#E6F2EA',
-  verdeTexto: '#D5EBDD',
-  fundo: '#F6F7F5',
+  verde: '#166534',
+  verdeEscuro: '#14532D',
+  verdeClaro: '#F0FDF4',
+  verdeBorda: '#BBF7D0',
+  verdeTexto: '#DCFCE7',
+  fundo: '#F9FAFB',
   cartao: '#FFFFFF',
-  texto: '#16201A',
-  suave: '#5A665F',
-  borda: '#C9D1CB',
-  linha: '#DDE2DE',
-  divisor: '#EDF0EE',
-  cinza: '#E7EBE8',
-  avisoFundo: '#FFF6E8',
-  avisoBorda: '#F1D9B5',
-  avisoTexto: '#8A4300',
-  online: '#FDEBD8',
-  amarelo: '#FFC53D',
-  amareloTexto: '#5A3A00',
-  vermelho: '#C0392B',
-  verdeCabecalho: '#16753F',
-};
-
-/** Cor de fundo do ícone de cada seção da lista. */
-export const corCategoria: Record<string, string> = {
-  mercearia: '#FFF1D6', laticinios: '#E3EEFF', carnes: '#FFE4E1', hortifruti: '#E5F6E8',
-  padaria: '#F8EBDD', bebidas: '#FDE7F3', limpeza: '#E2F7F6', higiene: '#F1E8FF', outros: '#ECEFED',
-};
-
-/** Cor de cada rede (selo com as iniciais). */
-export const corRede: Record<string, string> = {
-  tenda: '#E8590C', giga: '#1D4ED8', atacadao: '#D62828', sams: '#0B3D91',
+  texto: '#111827',
+  suave: '#6B7280',
+  borda: '#E5E7EB',
+  linha: '#E5E7EB',
+  divisor: '#F1F2F4',
+  cinza: '#F3F4F6',
+  avisoFundo: '#FFFBEB',
+  avisoBorda: '#FDE68A',
+  avisoTexto: '#92400E',
+  online: '#FEF3C7',
+  vermelho: '#B91C1C',
 };
 
 /** Fonte do app inteiro: Outfit (escolhida pelo Otavio em 04/12/2026). O peso vira uma fonte própria. */
