@@ -99,11 +99,29 @@ def testar(nome: str, base: str) -> list[str]:
     return out
 
 
+def lojas_sams() -> list[str]:
+    out = ["## Lojas Sam's Club perto (pontos de retirada do site)"]
+    for nome, geo in [("Campinas", "-47.06;-22.90"), ("Indaiatuba", "-47.22;-23.09")]:
+        st, r = pegar(f"https://www.samsclub.com.br/api/checkout/pub/pickup-points?geoCoordinates={geo}")
+        out.append(f"- perto de {nome}: {st}")
+        try:
+            for it in json.loads(r).get("items", []) if r else []:
+                pp = it["pickupPoint"]
+                a = pp["address"]
+                horas = [(h["DayOfWeek"], h["OpeningTime"][:5], h["ClosingTime"][:5]) for h in pp.get("businessHours", [])]
+                out.append(f"  - {pp['friendlyName']} | {a['street']}, {a['number']} - {a['neighborhood']}, "
+                           f"{a['city']}, {a['postalCode']} | {a['geoCoordinates']} | {horas}")
+        except (ValueError, KeyError):
+            out.append("  - resposta inesperada")
+    return out
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     linhas = ["# Teste de preços grátis nos sites", ""]
     for nome, base in SITES.items():
         linhas += testar(nome, base) + [""]
+    linhas += lojas_sams()
     texto = "\n".join(linhas)
     print(texto)
     if argv:
