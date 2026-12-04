@@ -1,0 +1,34 @@
+# Teste avulso: Sam's Club, Carrefour e Pão de Açúcar mostram preços de graça?
+# Roda sozinho quando este ramo de teste recebe mudanças; o resultado vai para o ramo "teste-redes".
+name: Testar novas redes
+
+on:
+  push:
+    branches: [claude/project-thread-dave8r]
+    paths: [coleta/testar_redes.py, .github/workflows/testar-redes.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testar sites
+        run: python -u -m coleta.testar_redes resultado.md
+      - name: Guardar resultado no ramo "teste-redes"
+        if: always()
+        run: |
+          [ -f resultado.md ] || exit 0
+          mkdir -p /tmp/r && cp resultado.md /tmp/r/ && cd /tmp/r
+          git init -q -b teste-redes
+          git config user.name "coleta-automatica"
+          git config user.email "coleta-automatica@users.noreply.github.com"
+          git add resultado.md && git commit -q -m "Teste de redes $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" teste-redes
