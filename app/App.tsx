@@ -5,6 +5,8 @@ import { ActivityIndicator, BackHandler, View } from 'react-native';
 import { atualizar, carregarLocal } from './src/dados/fonte';
 import type { DadosPrecos } from './src/dados/tipos';
 import { comparar, prepararProdutos, type Modo } from './src/logica/comparar';
+import { melhorDivisao } from './src/logica/dividir';
+import type { ListaSalva } from './src/logica/listas';
 import { lerLista } from './src/logica/texto';
 import { cor } from './src/tema';
 import Lista from './src/telas/Lista';
@@ -13,6 +15,7 @@ import Resultado from './src/telas/Resultado';
 
 type Tela = 'lista' | 'onde' | 'resultado';
 const CHAVE = 'cotei:estado';
+const CHAVE_LISTAS = 'cotei:listas';
 
 export default function App() {
   const [dados, setDados] = useState<DadosPrecos | null>(null);
@@ -20,6 +23,8 @@ export default function App() {
   const [texto, setTexto] = useState('');
   const [origem, setOrigem] = useState<Origem | null>(null);
   const [raio, setRaio] = useState(5);
+  const [maxMercados, setMaxMercados] = useState(1);
+  const [listas, setListasEstado] = useState<ListaSalva[]>([]);
   const [modo, setModo] = useState<Modo>('loja');
   const [pronto, setPronto] = useState(false);
 
@@ -33,6 +38,9 @@ export default function App() {
         if (typeof salvo.texto === 'string') setTexto(salvo.texto);
         if (salvo.origem) setOrigem(salvo.origem);
         if (typeof salvo.raio === 'number') setRaio(salvo.raio);
+        if (typeof salvo.maxMercados === 'number') setMaxMercados(salvo.maxMercados);
+        const ls = JSON.parse((await AsyncStorage.getItem(CHAVE_LISTAS)) ?? '[]');
+        if (Array.isArray(ls)) setListasEstado(ls);
       } catch {}
       setPronto(true);
       const novo = await atualizar(local);
@@ -42,8 +50,13 @@ export default function App() {
 
   // Guarda a lista e o local no celular (funciona sem internet na próxima vez).
   useEffect(() => {
-    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify({ texto, origem, raio })).catch(() => {});
-  }, [pronto, texto, origem, raio]);
+    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify({ texto, origem, raio, maxMercados })).catch(() => {});
+  }, [pronto, texto, origem, raio, maxMercados]);
+
+  function setListas(l: ListaSalva[]) {
+    setListasEstado(l);
+    AsyncStorage.setItem(CHAVE_LISTAS, JSON.stringify(l)).catch(() => {});
+  }
 
   // Botão "voltar" do Android volta uma tela.
   useEffect(() => {
@@ -61,6 +74,11 @@ export default function App() {
     if (tela !== 'resultado' || !dados || !origem) return null;
     return comparar(lerLista(texto), dados, produtos, origem.ponto, raio, { modo });
   }, [tela, dados, produtos, origem, raio, texto, modo]);
+  // Sempre calcula a divisão em até 3 mercados, para mostrar a economia mesmo escolhendo "Só 1".
+  const divisao = useMemo(
+    () => (resultado && origem ? melhorDivisao(resultado, origem.ponto, Math.max(maxMercados, 2)) : null),
+    [resultado, origem, maxMercados],
+  );
 
   if (!dados || !pronto) {
     return (
@@ -73,7 +91,9 @@ export default function App() {
   return (
     <View style={{ flex: 1, backgroundColor: cor.fundo }}>
       <StatusBar style="dark" />
-      {tela === 'lista' && <Lista texto={texto} setTexto={setTexto} continuar={() => setTela('onde')} />}
+      {tela === 'lista' && (
+        <Lista texto={texto} setTexto={setTexto} listas={listas} setListas={setListas} continuar={() => setTela('onde')} />
+      )}
       {tela === 'onde' && (
         <Onde
           dados={dados}
@@ -81,12 +101,22 @@ export default function App() {
           setOrigem={setOrigem}
           raio={raio}
           setRaio={setRaio}
+          maxMercados={maxMercados}
+          setMaxMercados={setMaxMercados}
           voltar={() => setTela('lista')}
           comparar={() => setTela('resultado')}
         />
       )}
       {tela === 'resultado' && resultado && (
-        <Resultado dados={dados} resultado={resultado} modo={modo} setModo={setModo} voltar={() => setTela('onde')} />
+        <Resultado
+          dados={dados}
+          resultado={resultado}
+          divisao={divisao}
+          maxMercados={maxMercados}
+          modo={modo}
+          setModo={setModo}
+          voltar={() => setTela('onde')}
+        />
       )}
     </View>
   );

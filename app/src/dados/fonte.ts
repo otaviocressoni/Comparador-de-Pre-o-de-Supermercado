@@ -30,7 +30,7 @@ export async function carregarLocal(): Promise<DadosPrecos> {
 export async function atualizar(atual: DadosPrecos): Promise<DadosPrecos | null> {
   if (!URL_PRECOS) return null;
   try {
-    const r = await fetch(URL_PRECOS, { headers: { 'Cache-Control': 'no-cache' } });
+    const r = await fetch(URL_PRECOS);
     if (!r.ok) return null;
     const novo: DadosPrecos = await r.json();
     if (!novo?.produtos?.length || novo.gerado_em <= atual.gerado_em) return null;

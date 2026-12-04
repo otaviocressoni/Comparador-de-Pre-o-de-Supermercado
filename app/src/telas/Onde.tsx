@@ -10,12 +10,14 @@ export interface Origem { tipo: 'gps' | 'endereco'; ponto: Ponto; rotulo: string
 
 const RAIOS = [1, 2, 3, 5, 10];
 
-export default function Onde({ dados, origem, setOrigem, raio, setRaio, voltar, comparar }: {
+export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, voltar, comparar }: {
   dados: DadosPrecos;
   origem: Origem | null;
   setOrigem: (o: Origem) => void;
   raio: number;
   setRaio: (r: number) => void;
+  maxMercados: number;
+  setMaxMercados: (n: number) => void;
   voltar: () => void;
   comparar: () => void;
 }) {
@@ -120,6 +122,15 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, voltar, 
             onChange={setRaio}
             rotulo={(r) => `${r} quilômetros`}
           />
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text style={s.rotulo}>Em quantos mercados quer comprar?</Text>
+          <Segmentos
+            opcoes={[{ valor: 1, texto: 'Só 1' }, { valor: 2, texto: 'Até 2' }, { valor: 3, texto: 'Até 3' }]}
+            valor={maxMercados}
+            onChange={setMaxMercados}
+          />
+          <Text style={s.suave}>Mesmo comprando em 1, mostramos quanto você economizaria dividindo.</Text>
         </View>
         <Text style={s.suave}>Só mostramos mercados que têm preços no Cotei e estão abertos agora.</Text>
       </ScrollView>
