@@ -4,6 +4,7 @@ import { Aviso, Cabecalho, Segmentos, Selo, s } from '../componentes';
 import { quando } from '../dados/fonte';
 import { NOME_REDE, type DadosPrecos } from '../dados/tipos';
 import { km, reais, type Comparacao, type Escolha, type Modo, type ResultadoLoja } from '../logica/comparar';
+import { linkPrecoErrado } from '../logica/aviso';
 import type { Divisao } from '../logica/dividir';
 import { linkComoChegar } from '../logica/local';
 import { cor } from '../tema';
@@ -22,6 +23,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
   const { lojas, itens, fechadas } = resultado;
   const [lojaAberta, setLojaAberta] = useState(0);
   const melhor = lojas[0];
+  const atualizado = dados.atualizado_em;
   const redesUsadas = [...new Set(lojas.map((l) => l.loja.rede))];
   const atualizacao = redesUsadas.map((r) => dados.atualizado_em[r]).filter(Boolean).sort()[0];
 
@@ -146,7 +148,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
                             <Text style={{ fontSize: 13, color: e ? cor.texto : cor.suave }}>
                               {e ? e.produto.nome : 'Não encontrado'}
                             </Text>
-                            {e && <Detalhes e={e} />}
+                            {e && <Detalhes e={e} atualizado={atualizado} />}
                           </View>
                           {e && (
                             <Text style={{
@@ -168,6 +170,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
                 lojas={dividir ? divisao.partes.map((p) => lojas.find((l) => l.loja.id === p.loja.id) as ResultadoLoja) : lojas}
                 divisao={dividir ? divisao : null}
                 resultado={resultado}
+                atualizado={atualizado}
                 sel={lojaAberta}
                 setSel={setLojaAberta}
               />
@@ -184,16 +187,26 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
   );
 }
 
-function Detalhes({ e }: { e: Escolha }) {
+function Detalhes({ e, atualizado }: { e: Escolha; atualizado: Record<string, string> }) {
   const extra: string[] = [];
   if (e.atacado) extra.push(`preço de atacado (a partir de ${e.produto.qtdAtacado} un)`);
   else if (e.produto.precoAtacado && e.produto.qtdAtacado)
     extra.push(`${reais(e.produto.precoAtacado)} levando ${e.produto.qtdAtacado} ou mais`);
-  if (!extra.length && !e.produto.soOnline) return null;
+  const quandoColetado = atualizado[e.produto.rede] ? quando(atualizado[e.produto.rede]) : undefined;
+  const avisar = () =>
+    Linking.openURL(linkPrecoErrado(e.produto, e.precoUnitario, rede(e.produto.rede), quandoColetado)).catch(() => {});
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
       {e.produto.soOnline && <Selo texto="Só online" tipo="online" />}
       {extra.length > 0 && <Text style={{ fontSize: 12, color: cor.suave }}>{extra.join(' · ')}</Text>}
+      <Pressable
+        onPress={avisar}
+        accessibilityRole="button"
+        accessibilityLabel={`Avisar preço errado de ${e.produto.nome}`}
+        hitSlop={{ top: 12, bottom: 12, left: 4, right: 4 }}
+      >
+        <Text style={{ fontSize: 12, color: cor.verde, textDecorationLine: 'underline' }}>Preço errado?</Text>
+      </Pressable>
     </View>
   );
 }
@@ -218,8 +231,9 @@ function LinhaLoja({ l, n, total, melhor }: { l: ResultadoLoja; n: number; total
   );
 }
 
-function PorMercado({ lojas, divisao, resultado, sel: selBruto, setSel }: {
-  lojas: ResultadoLoja[]; divisao: Divisao | null; resultado: Comparacao; sel: number; setSel: (n: number) => void;
+function PorMercado({ lojas, divisao, resultado, atualizado, sel: selBruto, setSel }: {
+  lojas: ResultadoLoja[]; divisao: Divisao | null; resultado: Comparacao; atualizado: Record<string, string>;
+  sel: number; setSel: (n: number) => void;
 }) {
   const sel = Math.min(selBruto, lojas.length - 1);
   const l = lojas[sel];
@@ -247,7 +261,7 @@ function PorMercado({ lojas, divisao, resultado, sel: selBruto, setSel }: {
                   {r.item.quantidade}x {r.item.texto}
                 </Text>
                 <Text style={{ fontSize: 12, color: cor.suave }}>{e ? e.produto.nome : 'Não encontrado nesse mercado'}</Text>
-                {e && <Detalhes e={e} />}
+                {e && <Detalhes e={e} atualizado={atualizado} />}
               </View>
               <Text style={{ fontSize: 14, fontWeight: '600', color: e ? cor.texto : cor.suave }}>{e ? reais(e.subtotal) : '—'}</Text>
             </View>
