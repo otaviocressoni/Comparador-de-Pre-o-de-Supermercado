@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text as RNText, TextInput as RNTextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
-import { cor, fonte, fontePara, fonteTitulo } from './tema';
+import { cor, corRede, fonte, fontePara, fonteTitulo } from './tema';
 
 /** Texto com a fonte do app: troca o fontWeight pela fonte Outfit do mesmo peso (no Android o peso sozinho não funciona). */
 export function Text({ style, ...props }: TextProps) {
@@ -100,12 +100,16 @@ export const s = StyleSheet.create({
   titulo: { fontSize: 24, fontFamily: fonteTitulo, color: cor.texto },
   rotulo: { fontSize: 14, fontWeight: '600', color: cor.texto },
   suave: { fontSize: 13, color: cor.suave, lineHeight: 18 },
-  cartao: { backgroundColor: cor.cartao, borderWidth: 1, borderColor: cor.linha, borderRadius: 14 },
+  cartao: { backgroundColor: cor.cartao, borderWidth: 1, borderColor: cor.linha, borderRadius: 14, overflow: 'hidden' },
+  faixa: { backgroundColor: cor.verdeCabecalho, marginHorizontal: -20, marginTop: -44, paddingHorizontal: 20, paddingTop: 50 },
   entrada: {
     borderWidth: 1, borderColor: cor.borda, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
     fontSize: 15, color: cor.texto, backgroundColor: cor.cartao,
   },
-  botao: { minHeight: 56, borderRadius: 14, backgroundColor: cor.verde, alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
+  botao: {
+    minHeight: 56, borderRadius: 14, backgroundColor: cor.verde, alignItems: 'center', justifyContent: 'center', paddingVertical: 8,
+    shadowColor: cor.verde, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4,
+  },
   botaoDesativado: { backgroundColor: '#8FB7A0' },
   botaoTexto: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
   botaoSub: { color: cor.verdeTexto, fontSize: 12, marginTop: 2 },
@@ -123,6 +127,8 @@ export const s = StyleSheet.create({
   seloTexto: { fontSize: 11, fontWeight: '600' },
   aviso: { backgroundColor: cor.avisoFundo, borderColor: cor.avisoBorda, borderWidth: 1, borderRadius: 12, padding: 12 },
   avisoTexto: { fontSize: 13, lineHeight: 18, color: cor.texto },
+  sombra: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  icone: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   abas: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: cor.linha, backgroundColor: cor.cartao },
   pilula: {
     minHeight: 38, borderRadius: 99, borderWidth: 1, borderColor: cor.borda, backgroundColor: cor.cartao,
@@ -176,5 +182,34 @@ export function Pilula({ texto, ativa, onPress, rotulo }: { texto: string; ativa
     >
       <Text style={[s.pilulaTexto, ativa && s.pilulaTextoAtiva]}>{texto}</Text>
     </Pressable>
+  );
+}
+
+/** Selo quadrado com as iniciais da rede, na cor dela. */
+export function SeloRede({ rede, tamanho = 34 }: { rede: string; tamanho?: number }) {
+  return (
+    <View style={{ width: tamanho, height: tamanho, borderRadius: 10, backgroundColor: corRede[rede] ?? cor.suave, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>{rede.slice(0, 2).toUpperCase()}</Text>
+    </View>
+  );
+}
+
+/** Número em destaque com legenda pequena (ex.: 12 itens na lista). */
+export function Numero({ valor, legenda, destaque }: { valor: string; legenda: string; destaque?: boolean }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: cor.cartao, borderRadius: 12, borderWidth: 1, borderColor: cor.linha, paddingVertical: 8, paddingHorizontal: 10 }}>
+      <Text style={{ fontSize: 18, fontWeight: '700', color: destaque ? cor.verde : cor.texto }}>{valor}</Text>
+      <Text style={{ fontSize: 11, color: cor.suave }}>{legenda}</Text>
+    </View>
+  );
+}
+
+/** Faixa verde no topo das telas, com título e uma linha de apoio. */
+export function Faixa({ titulo, sub }: { titulo: string; sub?: string }) {
+  return (
+    <View style={[s.faixa, { paddingBottom: 20, gap: 2 }]}>
+      <Text style={[s.titulo, { color: '#FFFFFF' }]} accessibilityRole="header">{titulo}</Text>
+      {sub ? <Text style={{ fontSize: 13, color: '#D5EBDD' }}>{sub}</Text> : null}
+    </View>
   );
 }

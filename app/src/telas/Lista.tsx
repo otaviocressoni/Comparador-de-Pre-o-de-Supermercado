@@ -1,21 +1,23 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Abas, Botao, Pilula, s, Text, TextInput, type AbaApp } from '../componentes';
+import { Abas, Botao, Numero, Pilula, s, Text, TextInput, type AbaApp } from '../componentes';
 import type { Produto } from '../logica/comparar';
 import { CATEGORIAS, OUTROS, categoriaDe, type Categoria } from '../logica/categorias';
 import { adicionar, descreverTamanho, mudarQuantidade, semTamanho, tamanhosPara } from '../logica/itens';
 import { MAX_LISTAS, salvarLista, type ListaSalva } from '../logica/listas';
 import { lerLista, normalizar, type ItemLista } from '../logica/texto';
-import { cor } from '../tema';
+import { cor, corCategoria } from '../tema';
 
 const ORDEM = [...CATEGORIAS, OUTROS];
 
-export default function Lista({ texto, setTexto, listas, setListas, produtos, ir, comparar }: {
+export default function Lista({ texto, setTexto, listas, setListas, produtos, mercadosPerto, ir, comparar }: {
   texto: string;
   setTexto: (t: string) => void;
   listas: ListaSalva[];
   setListas: (l: ListaSalva[]) => void;
   produtos: Produto[];
+  /** Mercados com preço no raio escolhido (null se ainda não escolheu de onde sai). */
+  mercadosPerto: number | null;
   ir: (a: AbaApp) => void;
   comparar: () => void;
 }) {
@@ -64,41 +66,44 @@ export default function Lista({ texto, setTexto, listas, setListas, produtos, ir
   return (
     <View style={s.tela}>
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <View>
-            <Text style={[s.titulo, { color: cor.verde, fontSize: 34 }]} accessibilityRole="header">Cotei</Text>
-            <Text style={s.suave}>Compare o mercado antes de sair</Text>
+        <View style={[s.faixa, { paddingBottom: 46, gap: 12 }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: cor.amarelo, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: cor.verdeEscuro, fontSize: 20, fontWeight: '800' }}>✓</Text>
+            </View>
+            <View>
+              <Text style={[s.titulo, { color: '#FFFFFF', fontSize: 30, lineHeight: 34 }]} accessibilityRole="header">Cotei</Text>
+              <Text style={{ fontSize: 13, color: '#D5EBDD' }}>Compare o mercado antes de sair</Text>
+            </View>
           </View>
-          {itens.length > 0 && <Text style={s.suave}>{itens.length} {itens.length === 1 ? 'item' : 'itens'}</Text>}
+          {listas.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {listas.map((l) => (
+                <View key={l.nome} style={[s.pilula, { flexDirection: 'row', alignItems: 'center', paddingRight: 0, backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.35)' }]}>
+                  <Pressable
+                    onPress={() => { setTexto(l.texto); setAviso(`Lista “${l.nome}” aberta.`); }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Abrir a lista ${l.nome}`}
+                    style={{ minHeight: 38, justifyContent: 'center' }}
+                  >
+                    <Text style={[s.pilulaTexto, { color: '#FFFFFF', fontWeight: '600' }]}>{l.nome}</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setListas(listas.filter((x) => x !== l))}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Apagar a lista ${l.nome}`}
+                    style={{ width: 34, height: 38, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Text style={{ fontSize: 16, color: '#D5EBDD' }}>×</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
-        {listas.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {listas.map((l) => (
-              <View key={l.nome} style={[s.pilula, { flexDirection: 'row', alignItems: 'center', paddingRight: 0 }]}>
-                <Pressable
-                  onPress={() => { setTexto(l.texto); setAviso(`Lista “${l.nome}” aberta.`); }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Abrir a lista ${l.nome}`}
-                  style={{ minHeight: 38, justifyContent: 'center' }}
-                >
-                  <Text style={s.pilulaTexto}>{l.nome}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setListas(listas.filter((x) => x !== l))}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Apagar a lista ${l.nome}`}
-                  style={{ width: 34, height: 38, alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <Text style={{ fontSize: 16, color: cor.suave }}>×</Text>
-                </Pressable>
-              </View>
-            ))}
-          </View>
-        )}
-
         {/* Digitar um item (Enter põe na lista) */}
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: 8, marginTop: -44 }}>
           <TextInput
             accessibilityLabel="Adicionar produto"
             value={busca}
@@ -108,7 +113,7 @@ export default function Lista({ texto, setTexto, listas, setListas, produtos, ir
             blurOnSubmit={false}
             placeholder="🔍  Adicionar produto (ex.: arroz 5kg)"
             placeholderTextColor="#8A958E"
-            style={s.entrada}
+            style={[s.entrada, s.sombra, { borderColor: cor.cartao, paddingVertical: 14 }]}
           />
           {q.length >= 2 && (
             <View style={[s.cartao, { padding: 12, gap: 10 }]}>
@@ -169,6 +174,14 @@ export default function Lista({ texto, setTexto, listas, setListas, produtos, ir
           )}
         </View>
 
+        {itens.length > 0 && (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Numero valor={String(itens.length)} legenda={itens.length === 1 ? 'item na lista' : 'itens na lista'} />
+            <Numero valor={String(secoes.length)} legenda={secoes.length === 1 ? 'seção' : 'seções'} />
+            <Numero valor={mercadosPerto == null ? '–' : String(mercadosPerto)} legenda="mercados perto" destaque />
+          </View>
+        )}
+
         {itens.length === 0 ? (
           <View style={[s.cartao, { padding: 16, gap: 10, alignItems: 'flex-start' }]}>
             <Text style={{ fontSize: 15, color: cor.texto }}>Sua lista está vazia.</Text>
@@ -180,8 +193,11 @@ export default function Lista({ texto, setTexto, listas, setListas, produtos, ir
         ) : (
           secoes.map(({ cat, itens: doGrupo }) => (
             <View key={cat.id} style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={[s.rotulo, { fontWeight: '700' }]}>{cat.icone}  {cat.nome}</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={[s.icone, { backgroundColor: corCategoria[cat.id] }]}><Text style={{ fontSize: 15 }}>{cat.icone}</Text></View>
+                  <Text style={[s.rotulo, { fontWeight: '700' }]}>{cat.nome}</Text>
+                </View>
                 <Text style={s.suave}>{doGrupo.length} {doGrupo.length === 1 ? 'item' : 'itens'}</Text>
               </View>
               <View style={s.cartao}>
@@ -296,9 +312,9 @@ export function Contador({ valor, nome, mudar }: { valor: number; nome: string; 
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       hitSlop={6}
-      style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: cor.cinza, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: d > 0 ? cor.verde : cor.cinza, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text style={{ fontSize: 18, fontWeight: '700', color: cor.texto, lineHeight: 20 }}>{t}</Text>
+      <Text style={{ fontSize: 18, fontWeight: '700', color: d > 0 ? '#FFFFFF' : cor.texto, lineHeight: 20 }}>{t}</Text>
     </Pressable>
   );
   return (

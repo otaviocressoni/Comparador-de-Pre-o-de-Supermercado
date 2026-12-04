@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
-import { Abas, Botao, Cabecalho, Segmentos, s, type AbaApp, Text, TextInput } from '../componentes';
+import { Abas, Botao, Faixa, Segmentos, s, type AbaApp, Text, TextInput } from '../componentes';
 import type { DadosPrecos } from '../dados/tipos';
 import { abertaAgora, distanciaKm, type Ponto } from '../logica/local';
 import { CENTRO_CAMPINAS } from '../logica/mapa';
@@ -84,7 +84,7 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   return (
     <View style={s.tela}>
       <ScrollView contentContainerStyle={s.conteudo} keyboardShouldPersistTaps="handled">
-        <Cabecalho titulo="De onde você sai" />
+        <Faixa titulo="De onde você sai" sub="Escolha o ponto de partida, a distância e os mercados" />
         <View style={{ gap: 8 }}>
           <Text style={s.rotulo}>Ponto de partida</Text>
           <Segmentos

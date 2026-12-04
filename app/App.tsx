@@ -10,7 +10,7 @@ import type { DadosPrecos, Loja } from './src/dados/tipos';
 import { comparar, prepararProdutos, type Modo } from './src/logica/comparar';
 import { melhorDivisao } from './src/logica/dividir';
 import type { ListaSalva } from './src/logica/listas';
-import { linkComoChegar } from './src/logica/local';
+import { distanciaKm, linkComoChegar } from './src/logica/local';
 import { registrarRecente, type Recente } from './src/logica/recentes';
 import { lerLista } from './src/logica/texto';
 import { cor } from './src/tema';
@@ -97,6 +97,10 @@ export default function App() {
     return () => sub.remove();
   }, [tela]);
 
+  const mercadosPerto = useMemo(() => {
+    if (!dados || !origem) return null;
+    return dados.lojas.filter((l) => !excluidas.includes(l.id) && distanciaKm(origem.ponto, l) <= raio).length;
+  }, [dados, origem, raio, excluidas]);
   const produtos = useMemo(() => (dados ? prepararProdutos(dados) : []), [dados]);
   const resultado = useMemo(() => {
     if (tela !== 'resultado' || !dados || !origem) return null;
@@ -132,6 +136,7 @@ export default function App() {
           listas={listas}
           setListas={setListas}
           produtos={produtos}
+          mercadosPerto={mercadosPerto}
           ir={setTela}
           comparar={() => setTela('onde')}
         />
