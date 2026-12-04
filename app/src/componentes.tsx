@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { cor } from './tema';
+import { cor, fonteTitulo } from './tema';
 
 export function Cabecalho({ titulo, voltar, direita }: { titulo: string; voltar?: () => void; direita?: ReactNode }) {
   return (
@@ -86,7 +86,7 @@ export const s = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   voltar: { width: 44, height: 44, marginLeft: -12, alignItems: 'center', justifyContent: 'center' },
   voltarTexto: { fontSize: 34, lineHeight: 36, color: cor.texto },
-  titulo: { fontSize: 22, fontWeight: '700', color: cor.texto },
+  titulo: { fontSize: 24, fontFamily: fonteTitulo, color: cor.texto },
   rotulo: { fontSize: 14, fontWeight: '600', color: cor.texto },
   suave: { fontSize: 13, color: cor.suave, lineHeight: 18 },
   cartao: { backgroundColor: cor.cartao, borderWidth: 1, borderColor: cor.linha, borderRadius: 14 },
