@@ -104,6 +104,7 @@ def lojas_sams() -> list[str]:
     for nome, geo in [("Campinas", "-47.06;-22.90"), ("Indaiatuba", "-47.22;-23.09")]:
         st, r = pegar(f"https://www.samsclub.com.br/api/checkout/pub/pickup-points?geoCoordinates={geo}")
         out.append(f"- perto de {nome}: {st}")
+        time.sleep(20)
         try:
             for it in json.loads(r).get("items", []) if r else []:
                 pp = it["pickupPoint"]
@@ -118,10 +119,9 @@ def lojas_sams() -> list[str]:
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    linhas = ["# Teste de preços grátis nos sites", ""]
+    linhas = ["# Teste de preços grátis nos sites", ""] + lojas_sams() + [""]
     for nome, base in SITES.items():
         linhas += testar(nome, base) + [""]
-    linhas += lojas_sams()
     texto = "\n".join(linhas)
     print(texto)
     if argv:
