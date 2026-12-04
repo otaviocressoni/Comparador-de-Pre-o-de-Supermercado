@@ -120,3 +120,11 @@ test('link de preço errado vem preenchido', async () => {
   assert.match(corpo, /Produto: Arroz Branco Tipo 1 Camil 5kg/);
   assert.match(corpo, /Preço no app: R\$ 24,50/);
 });
+
+test('mapa: página tem o Leaflet embutido e os dados do ponto', async () => {
+  const { htmlMapa } = await import('../src/logica/mapa.ts');
+  const h = htmlMapa({ lat: -22.9, lng: -47.06 }, 5, [lojaA]);
+  assert.ok(!/<script src=/.test(h), 'não depende de script externo');
+  assert.match(h, /"raio":5000/);
+  assert.match(h, /tile\.openstreetmap\.org/);
+});

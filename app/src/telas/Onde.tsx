@@ -4,9 +4,11 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { Botao, Cabecalho, Segmentos, s } from '../componentes';
 import type { DadosPrecos } from '../dados/tipos';
 import { abertaAgora, distanciaKm, type Ponto } from '../logica/local';
+import { CENTRO_CAMPINAS } from '../logica/mapa';
+import MapaPino from './MapaPino';
 import { cor } from '../tema';
 
-export interface Origem { tipo: 'gps' | 'endereco'; ponto: Ponto; rotulo: string }
+export interface Origem { tipo: 'gps' | 'endereco' | 'mapa'; ponto: Ponto; rotulo: string }
 
 const RAIOS = [1, 2, 3, 5, 10];
 
@@ -21,7 +23,7 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   voltar: () => void;
   comparar: () => void;
 }) {
-  const [aba, setAba] = useState<'gps' | 'endereco'>(origem?.tipo ?? 'gps');
+  const [aba, setAba] = useState<'gps' | 'endereco' | 'mapa'>(origem?.tipo ?? 'gps');
   const [endereco, setEndereco] = useState(origem?.tipo === 'endereco' ? origem.rotulo : '');
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState('');
@@ -78,7 +80,7 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
         <View style={{ gap: 8 }}>
           <Text style={s.rotulo}>Ponto de partida</Text>
           <Segmentos
-            opcoes={[{ valor: 'gps', texto: 'Meu local' }, { valor: 'endereco', texto: 'Endereço' }]}
+            opcoes={[{ valor: 'gps', texto: 'Meu local' }, { valor: 'endereco', texto: 'Endereço' }, { valor: 'mapa', texto: 'No mapa' }]}
             valor={aba}
             onChange={(v) => { setAba(v); setErro(''); }}
           />
@@ -88,6 +90,16 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
                 {origem?.tipo === 'gps' ? 'Localização encontrada ✓  (atualizar)' : 'Usar minha localização'}
               </Text>
             </Pressable>
+          ) : aba === 'mapa' ? (
+            <>
+              <MapaPino
+                inicio={origem?.ponto ?? CENTRO_CAMPINAS}
+                raioKm={raio}
+                lojas={dados.lojas}
+                onEscolher={(p) => setOrigem({ tipo: 'mapa', ponto: p, rotulo: 'Ponto escolhido no mapa' })}
+              />
+              <Text style={s.suave}>Toque no mapa ou arraste o alfinete até o ponto de partida.</Text>
+            </>
           ) : (
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TextInput
