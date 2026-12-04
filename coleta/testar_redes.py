@@ -9,8 +9,8 @@ import urllib.error
 
 from .rede import Limitado, baixar
 
-SITES = {"Savegnago": "https://www.savegnago.com.br", "Pague Menos": "https://www.superpaguemenos.com.br"}
-PONTOS = {"Araras": "-47.384;-22.357", "Campinas": "-47.06;-22.90", "Indaiatuba": "-47.22;-23.09"}
+SITES = {"Pague Menos": "https://www.superpaguemenos.com.br", "Savegnago": "https://www.savegnago.com.br"}
+PONTOS = {"Araras": "-47.384;-22.357", "Campinas": "-47.06;-22.90", "Valinhos": "-46.99;-22.97"}
 
 
 def main(argv=None):
@@ -20,11 +20,13 @@ def main(argv=None):
     for nome, base in SITES.items():
         out.append(f"## {nome}")
         for cidade, geo in PONTOS.items():
-            time.sleep(20)
+            time.sleep(60)
             try:
                 d = json.loads(baixar(f"{base}/api/checkout/pub/pickup-points?geoCoordinates={geo}", tentativas=2, espera_s=40))
             except (Limitado, urllib.error.HTTPError, urllib.error.URLError) as e:
                 out.append(f"- perto de {cidade}: falhou ({e})")
+                continue
+            if nome == "Savegnago" and cidade != "Araras":
                 continue
             out.append(f"- perto de {cidade}: {len(d.get('items', []))} pontos")
             for it in d.get("items", []):
