@@ -1,35 +1,91 @@
 {
-  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps.",
+  "_leia": "Lojas que o app mostra. Só entram no app as redes que têm preços no banco. horarios: um item por dia da semana (0 = domingo), [abre, fecha] ou null se fechada. 'conferir' marca dados aproximados que precisam ser confirmados no Google Maps. Fontes (dez/2026): Tenda = lista oficial de lojas do site (api.tendaatacado.com.br/api/public/branch/all); Atacadão e Giga = pontos de retirada do site (VTEX /api/checkout/pub/pickup-points). Lojas de outras redes, ainda sem preços, ficam em lojas-sem-precos.json.",
   "lojas": [
     {
       "id": "tenda-campinas-amoreiras",
       "rede": "tenda",
       "nome": "Tenda Atacado Amoreiras",
-      "endereco": "Rua Padre Bernardo da Silva, 1111 - Campinas, SP, 13030-710",
-      "lat": -22.92591,
-      "lng": -47.08051,
-      "horarios": [["08:00", "18:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
-      "conferir": ["posição no mapa"]
+      "endereco": "Rua Padre Bernardo da Silva, 1111 - São Bernardo, Campinas, SP, 13030-710",
+      "lat": -22.92638,
+      "lng": -47.08102,
+      "horarios": [["08:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]]
+    },
+    {
+      "id": "tenda-campinas-ceasa",
+      "rede": "tenda",
+      "nome": "Tenda Atacado Ceasa",
+      "endereco": "Rod. Dom Pedro I, km 140,5 - Jardim Santa Mônica, Campinas, SP, 13080-395",
+      "lat": -22.84703,
+      "lng": -47.10003,
+      "horarios": [["08:00", "18:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]]
+    },
+    {
+      "id": "tenda-indaiatuba",
+      "rede": "tenda",
+      "nome": "Tenda Atacado Indaiatuba",
+      "endereco": "Alameda Filtros Mann, 670 - Jardim Tropical, Indaiatuba, SP, 13344-580",
+      "lat": -23.11572,
+      "lng": -47.21993,
+      "horarios": [["08:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]]
+    },
+    {
+      "id": "tenda-vinhedo",
+      "rede": "tenda",
+      "nome": "Tenda Atacado Vinhedo",
+      "endereco": "Av. Independência, 7040 - Jardim São Matheus, Vinhedo, SP, 13280-000",
+      "lat": -23.015,
+      "lng": -46.98546,
+      "horarios": [["08:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]]
     },
     {
       "id": "giga-campinas-dom-pedro",
       "rede": "giga",
       "nome": "Giga Atacado Campinas",
-      "endereco": "Rodovia Dom Pedro I, km 139 - Jardim Santa Mônica, Campinas, SP",
-      "lat": -22.8490,
-      "lng": -47.0550,
+      "endereco": "Rodovia Dom Pedro I, s/n - Jardim Nilópolis, Campinas, SP, 13082-901",
+      "lat": -22.8484,
+      "lng": -47.08855,
       "horarios": [["08:00", "20:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
-      "conferir": ["posição no mapa", "horário"]
+      "conferir": ["horário"]
     },
     {
       "id": "atacadao-campinas-aurelia",
       "rede": "atacadao",
-      "nome": "Atacadão Jardim Aurélia",
-      "endereco": "Av. Império do Sol Nascente, 100 - Jardim Aurélia, Campinas, SP, 13033-050",
-      "lat": -22.90797,
-      "lng": -47.09274,
-      "horarios": [["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"], ["00:00", "23:59"]],
-      "conferir": ["posição no mapa"]
+      "nome": "Atacadão Dunlop (Jardim Aurélia)",
+      "endereco": "Av. Império do Sol Nascente, 52 - Jardim Aurélia, Campinas, SP, 13033-050",
+      "lat": -22.90736,
+      "lng": -47.09745,
+      "horarios": [["08:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "atacadao-campinas-dom-pedro",
+      "rede": "atacadao",
+      "nome": "Atacadão Dom Pedro",
+      "endereco": "Rodovia Dom Pedro I, km 139,9 - Jardim Santa Genebra, Campinas, SP, 13080-395",
+      "lat": -22.84563,
+      "lng": -47.09024,
+      "horarios": [["08:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["posição no mapa", "horário"]
+    },
+    {
+      "id": "atacadao-campinas-jd-yeda",
+      "rede": "atacadao",
+      "nome": "Atacadão Jardim Yeda",
+      "endereco": "Av. Ruy Rodriguez, 3100 - Jardim Yeda, Campinas, SP, 13060-646",
+      "lat": -22.95545,
+      "lng": -47.1167,
+      "horarios": [["08:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
+    },
+    {
+      "id": "atacadao-indaiatuba",
+      "rede": "atacadao",
+      "nome": "Atacadão Indaiatuba",
+      "endereco": "Alameda Capovilla, 200 - Recreio Campestre Jóia, Indaiatuba, SP, 13347-310",
+      "lat": -23.10245,
+      "lng": -47.19856,
+      "horarios": [["08:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"], ["07:00", "22:00"]],
+      "conferir": ["horário"]
     }
   ]
 }
