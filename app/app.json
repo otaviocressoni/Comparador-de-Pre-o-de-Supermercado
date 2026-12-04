@@ -29,6 +29,15 @@
         {
           "locationWhenInUsePermission": "O Cotei usa sua localização para achar os mercados perto de você."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F7F5"
+        }
       ]
     ]
   }
