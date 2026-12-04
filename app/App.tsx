@@ -17,8 +17,9 @@ import { cor } from './src/tema';
 import Lista from './src/telas/Lista';
 import Onde, { type Origem } from './src/telas/Onde';
 import Resultado from './src/telas/Resultado';
+import Sugestoes from './src/telas/Sugestoes';
 
-type Tela = 'lista' | 'onde' | 'resultado';
+type Tela = 'lista' | 'sugestoes' | 'onde' | 'resultado';
 const CHAVE = 'cotei:estado';
 const CHAVE_LISTAS = 'cotei:listas';
 const CHAVE_RECENTES = 'cotei:recentes';
@@ -89,7 +90,7 @@ export default function App() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (tela === 'resultado') setTela('onde');
-      else if (tela === 'onde') setTela('lista');
+      else if (tela === 'onde' || tela === 'sugestoes') setTela('lista');
       else return false;
       return true;
     });
@@ -125,7 +126,18 @@ export default function App() {
     <View style={{ flex: 1, backgroundColor: cor.fundo }}>
       <StatusBar style="dark" />
       {tela === 'lista' && (
-        <Lista texto={texto} setTexto={setTexto} listas={listas} setListas={setListas} continuar={() => setTela('onde')} />
+        <Lista
+          texto={texto}
+          setTexto={setTexto}
+          listas={listas}
+          setListas={setListas}
+          produtos={produtos}
+          ir={setTela}
+          comparar={() => setTela('onde')}
+        />
+      )}
+      {tela === 'sugestoes' && (
+        <Sugestoes texto={texto} setTexto={setTexto} ir={setTela} comparar={() => setTela('onde')} />
       )}
       {tela === 'onde' && (
         <Onde
@@ -139,7 +151,8 @@ export default function App() {
           excluidas={excluidas}
           setExcluidas={setExcluidas}
           recentes={recentes}
-          voltar={() => setTela('lista')}
+          semItens={!texto.trim()}
+          ir={setTela}
           comparar={() => setTela('resultado')}
         />
       )}
