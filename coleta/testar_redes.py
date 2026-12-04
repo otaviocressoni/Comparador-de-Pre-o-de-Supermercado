@@ -1,44 +1,47 @@
-"""Teste avulso: lojas (pontos de retirada) do Savegnago e do Pague Menos perto das cidades do app.
+"""Teste avulso: posição no mapa (OpenStreetMap/Nominatim) de lojas sem coordenadas.
 
+Uma consulta por segundo, como pede a política de uso do Nominatim.
 Uso: python -m coleta.testar_redes saida.md
 """
 import json
 import sys
 import time
-import urllib.error
+import urllib.parse
+import urllib.request
 
-from .rede import Limitado, baixar
-
-SITES = {"Pague Menos": "https://www.superpaguemenos.com.br", "Savegnago": "https://www.savegnago.com.br"}
-PONTOS = {"Araras": "-47.384;-22.357", "Campinas": "-47.06;-22.90", "Valinhos": "-46.99;-22.97"}
+ENDERECOS = [
+    "Avenida Dona Renata, 1075, Araras, SP",
+    "Avenida Augusta Viola da Costa, 1712, Araras, SP",
+    "Avenida Dona Renata, 3605, Araras, SP",
+    "Avenida Júlio Victorello, 515, Araras, SP",
+    "Rua das Esmeraldas, 18, Araras, SP",
+    "Avenida Presidente Castello Branco, 190, Araras, SP",
+    "Avenida Mirandópolis, 860, Campinas, SP",
+    "Avenida Baden Powell, 2026, Campinas, SP",
+    "Rua Benedito Alves Aranha, 130, Campinas, SP",
+    "Avenida John Boyd Dunlop, 8930, Campinas, SP",
+    "Avenida Independência, 2822, Valinhos, SP",
+]
 
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
-    out = ["# Lojas Savegnago e Pague Menos", ""]
-    vistos = set()
-    for nome, base in SITES.items():
-        out.append(f"## {nome}")
-        for cidade, geo in PONTOS.items():
-            time.sleep(60)
-            try:
-                d = json.loads(baixar(f"{base}/api/checkout/pub/pickup-points?geoCoordinates={geo}", tentativas=2, espera_s=40))
-            except (Limitado, urllib.error.HTTPError, urllib.error.URLError) as e:
-                out.append(f"- perto de {cidade}: falhou ({e})")
-                continue
-            if nome == "Savegnago" and cidade != "Araras":
-                continue
-            out.append(f"- perto de {cidade}: {len(d.get('items', []))} pontos")
-            for it in d.get("items", []):
-                pp = it["pickupPoint"]
-                if pp["id"] in vistos:
-                    continue
-                vistos.add(pp["id"])
-                a = pp["address"]
-                horas = [(h["DayOfWeek"], h["OpeningTime"][:5], h["ClosingTime"][:5]) for h in pp.get("businessHours", [])]
-                out.append(f"  - {pp['friendlyName']} | {a['street']}, {a['number']} - {a['neighborhood']}, "
-                           f"{a['city']}, {a['postalCode']} | {a['geoCoordinates']} | {horas}")
-        out.append("")
+    out = ["# Posição das lojas (Nominatim)", ""]
+    for e in ENDERECOS:
+        url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+            {"q": e, "format": "json", "limit": 1, "countrycodes": "br", "addressdetails": 1})
+        req = urllib.request.Request(url, headers={"User-Agent": "CoteiApp/0.1 (teste de lojas)"})
+        try:
+            d = json.loads(urllib.request.urlopen(req, timeout=30).read())
+            if d:
+                a = d[0].get("address", {})
+                out.append(f"- {e} | {d[0]['lat']}, {d[0]['lon']} | tipo={d[0].get('type')} | "
+                           f"CEP {a.get('postcode')} | bairro {a.get('suburb') or a.get('neighbourhood')} | {d[0]['display_name'][:120]}")
+            else:
+                out.append(f"- {e} | não achou")
+        except Exception as ex:  # noqa: BLE001
+            out.append(f"- {e} | erro {ex}")
+        time.sleep(1.5)
     texto = "\n".join(out)
     print(texto)
     if argv:
