@@ -10,8 +10,6 @@ import urllib.parse
 import urllib.request
 
 ENDERECOS = [
-    "Avenida Dona Renata, 1075, Araras, SP",
-    "Avenida Augusta Viola da Costa, 1712, Araras, SP",
     "Avenida Dona Renata, 3605, Araras, SP",
     "Avenida Júlio Victorello, 515, Araras, SP",
     "Rua das Esmeraldas, 18, Araras, SP",
