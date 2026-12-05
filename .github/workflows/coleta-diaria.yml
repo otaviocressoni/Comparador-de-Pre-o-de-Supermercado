@@ -27,16 +27,24 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event.repository.private && 75 || 200 }}
-    env:
-      COLETA_AMPLA: ${{ github.event.repository.private && '0' || '1' }}
-      TENDA_POR_NOITE: ${{ github.event.repository.private && '800' || '2500' }}
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Ver se o repositório é público (coleta ampla) ou privado (coleta enxuta)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          privado=$(gh api "repos/${{ github.repository }}" --jq .private || echo true)
+          if [ "$privado" = "false" ]; then
+            echo "COLETA_AMPLA=1" >> "$GITHUB_ENV"; echo "TENDA_POR_NOITE=2500" >> "$GITHUB_ENV"
+          else
+            echo "COLETA_AMPLA=0" >> "$GITHUB_ENV"; echo "TENDA_POR_NOITE=800" >> "$GITHUB_ENV"
+          fi
 
       - name: Buscar o banco da última coleta
         run: |
