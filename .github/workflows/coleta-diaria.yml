@@ -1,6 +1,8 @@
 # Coleta automática de preços.
 # - 03:00 (Brasília): todas as redes menos o Atacadão.
-# - 15:00 (Brasília): só o Atacadão, devagar (o site recusa pedidos rápidos).
+# - Atacadão: fora da agenda. O site recusa os pedidos vindos do GitHub mesmo devagar
+#   (teste de 05/12/2026: 0 preços com 20 s de pausa). Dá para tentar pela aba Actions,
+#   em "Run workflow", escrevendo "atacadao" no campo de redes.
 # O banco (precos.db) fica guardado no ramo "dados" do repositório.
 # Repositório privado: coleta enxuta, para caber nos 2.000 min/mês grátis do GitHub.
 # Repositório público (minutos ilimitados): coleta ampla, com ~250 termos, 2 páginas e 2.500 produtos do Tenda por noite.
@@ -9,7 +11,6 @@ name: Coleta diária de preços
 on:
   schedule:
     - cron: "0 6 * * *"
-    - cron: "0 18 * * *"
   workflow_dispatch:
     inputs:
       mercados:
@@ -54,11 +55,9 @@ jobs:
 
       - name: Coletar preços
         env:
-          AGENDA: ${{ github.event.schedule }}
           ESCOLHIDOS: ${{ github.event.inputs.mercados }}
         run: |
-          if [ "$AGENDA" = "0 18 * * *" ]; then SO=atacadao
-          elif [ -n "$ESCOLHIDOS" ]; then SO="$ESCOLHIDOS"
+          if [ -n "$ESCOLHIDOS" ]; then SO="$ESCOLHIDOS"
           else SO=giga,sams,savegnago,paguemenos,tenda; fi
           echo "Redes: $SO | coleta ampla: $COLETA_AMPLA | Tenda por noite: $TENDA_POR_NOITE"
           python -u -m coleta.rodar precos.db --so "$SO" --tenda-por-noite "$TENDA_POR_NOITE"
