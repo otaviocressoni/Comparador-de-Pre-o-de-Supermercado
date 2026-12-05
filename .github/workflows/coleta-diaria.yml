@@ -1,12 +1,21 @@
-# Coleta automática de preços, toda madrugada (03:00 em Brasília).
+# Coleta automática de preços.
+# - 03:00 (Brasília): todas as redes menos o Atacadão.
+# - 15:00 (Brasília): só o Atacadão, devagar (o site recusa pedidos rápidos).
 # O banco (precos.db) fica guardado no ramo "dados" do repositório.
-# Tempo estimado: ~45 min por noite (Tenda: 800 produtos em rodízio), dentro dos 2.000 min/mês grátis do GitHub.
+# Repositório privado: coleta enxuta, para caber nos 2.000 min/mês grátis do GitHub.
+# Repositório público (minutos ilimitados): coleta ampla, com ~250 termos, 2 páginas e 2.500 produtos do Tenda por noite.
 name: Coleta diária de preços
 
 on:
   schedule:
     - cron: "0 6 * * *"
-  workflow_dispatch: {}
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+    inputs:
+      mercados:
+        description: "Redes separadas por vírgula (vazio = todas menos o Atacadão)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -18,13 +27,24 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Ver se o repositório é público (coleta ampla) ou privado (coleta enxuta)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          privado=$(gh api "repos/${{ github.repository }}" --jq .private || echo true)
+          if [ "$privado" = "false" ]; then
+            echo "COLETA_AMPLA=1" >> "$GITHUB_ENV"; echo "TENDA_POR_NOITE=2500" >> "$GITHUB_ENV"
+          else
+            echo "COLETA_AMPLA=0" >> "$GITHUB_ENV"; echo "TENDA_POR_NOITE=800" >> "$GITHUB_ENV"
+          fi
 
       - name: Buscar o banco da última coleta
         run: |
@@ -33,7 +53,15 @@ jobs:
           fi
 
       - name: Coletar preços
-        run: python -u -m coleta.rodar precos.db
+        env:
+          AGENDA: ${{ github.event.schedule }}
+          ESCOLHIDOS: ${{ github.event.inputs.mercados }}
+        run: |
+          if [ "$AGENDA" = "0 18 * * *" ]; then SO=atacadao
+          elif [ -n "$ESCOLHIDOS" ]; then SO="$ESCOLHIDOS"
+          else SO=giga,sams,savegnago,paguemenos,tenda; fi
+          echo "Redes: $SO | coleta ampla: $COLETA_AMPLA | Tenda por noite: $TENDA_POR_NOITE"
+          python -u -m coleta.rodar precos.db --so "$SO" --tenda-por-noite "$TENDA_POR_NOITE"
 
       - name: Juntar produtos iguais entre mercados
         run: python -m coleta.equivalencia precos.db
