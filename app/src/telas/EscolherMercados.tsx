@@ -1,16 +1,18 @@
 // "Quais mercados cotar?": marcar/desmarcar lojas antes da busca, com aba de recentes.
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Segmentos, s, Text } from '../componentes';
+import { Segmentos, Selo, s, Text } from '../componentes';
+import { REDES_ASSINATURA, soParaSocios } from '../logica/socios';
 import type { Loja } from '../dados/tipos';
 import { km } from '../logica/comparar';
 import { abertaAgora, distanciaKm, type Ponto } from '../logica/local';
 import { haQuantoTempo, type Recente } from '../logica/recentes';
 import { cor } from '../tema';
 
-export default function EscolherMercados({ lojas, origem, raio, excluidas, setExcluidas, recentes }: {
+export default function EscolherMercados({ lojas, origem, raio, excluidas, setExcluidas, socios, setSocios, recentes }: {
   lojas: Loja[]; origem: Ponto | null; raio: number;
-  excluidas: string[]; setExcluidas: (ids: string[]) => void; recentes: Recente[];
+  excluidas: string[]; setExcluidas: (ids: string[]) => void;
+  socios: string[]; setSocios: (r: string[]) => void; recentes: Recente[];
 }) {
   const [aba, setAba] = useState<'raio' | 'recentes'>('raio');
   const dist = (l: Loja) => (origem ? distanciaKm(origem, l) : null);
@@ -22,7 +24,10 @@ export default function EscolherMercados({ lojas, origem, raio, excluidas, setEx
   const lista = aba === 'raio'
     ? noRaio.map((x) => ({ ...x, r: undefined as Recente | undefined }))
     : recentes.filter((r) => porId.has(r.id)).map((r) => ({ l: porId.get(r.id) as Loja, d: dist(porId.get(r.id) as Loja), r }));
-  const marcadas = noRaio.filter((x) => !excluidas.includes(x.l.id)).length;
+  const semSocio = (l: Loja) => soParaSocios(l) && !socios.includes(l.rede);
+  const marcadas = noRaio.filter((x) => !excluidas.includes(x.l.id) && !semSocio(x.l)).length;
+  // Redes de assinatura que aparecem na lista: a pessoa diz se é sócia.
+  const redesSocio = [...new Set(lista.map((x) => x.l.rede).filter((r) => r in REDES_ASSINATURA))];
 
   function alternar(id: string) {
     setExcluidas(excluidas.includes(id) ? excluidas.filter((x) => x !== id) : [...excluidas, id]);
@@ -43,6 +48,28 @@ export default function EscolherMercados({ lojas, origem, raio, excluidas, setEx
         valor={aba}
         onChange={setAba}
       />
+      {redesSocio.map((r) => {
+        const sim = socios.includes(r);
+        return (
+          <Pressable
+            key={r}
+            onPress={() => setSocios(sim ? socios.filter((x) => x !== r) : [...socios, r])}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: sim }}
+            style={[s.cartao, { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }]}
+          >
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>Sou sócio do {REDES_ASSINATURA[r]}</Text>
+              <Text style={s.suave}>
+                {sim ? 'As lojas entram na comparação.' : 'Só sócios compram lá, então ficam fora da comparação.'}
+              </Text>
+            </View>
+            <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: sim ? cor.verde : cor.borda, alignItems: sim ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF' }} />
+            </View>
+          </Pressable>
+        );
+      })}
       {!lista.length ? (
         <Text style={s.suave}>
           {aba === 'recentes'
@@ -52,12 +79,13 @@ export default function EscolherMercados({ lojas, origem, raio, excluidas, setEx
       ) : (
         <View style={s.cartao}>
           {lista.map(({ l, d, r }, n) => {
-            const fora = d == null || d > raio;
-            const marcada = !excluidas.includes(l.id);
+            const bloqueada = semSocio(l);
+            const fora = d == null || d > raio || bloqueada;
+            const marcada = !excluidas.includes(l.id) && !bloqueada;
             const aberta = abertaAgora(l);
             const detalhes = [
               d != null ? km(d) : null,
-              fora ? `fora dos ${raio} km` : !aberta ? 'fechado agora' : null,
+              bloqueada ? 'só para sócios' : d == null || d > raio ? `fora dos ${raio} km` : !aberta ? 'fechado agora' : null,
               r ? `${r.tipo === 'foi' ? 'você foi' : 'você buscou'} ${haQuantoTempo(r.quando)}` : null,
             ].filter(Boolean).join(' · ');
             return (
@@ -81,7 +109,10 @@ export default function EscolherMercados({ lojas, origem, raio, excluidas, setEx
                   {marcada && !fora && <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '700', lineHeight: 17 }}>✓</Text>}
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>{l.nome}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>{l.nome}</Text>
+                    {soParaSocios(l) && <Selo texto="Só sócios" tipo="cinza" />}
+                  </View>
                   {detalhes ? <Text style={{ fontSize: 12, color: cor.suave }}>{detalhes}</Text> : null}
                 </View>
               </Pressable>

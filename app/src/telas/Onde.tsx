@@ -7,6 +7,7 @@ import { abertaAgora, distanciaKm, type Ponto } from '../logica/local';
 import { CENTRO_CAMPINAS } from '../logica/mapa';
 import EscolherMercados from './EscolherMercados';
 import MapaPino from './MapaPino';
+import { semAcesso } from '../logica/socios';
 import type { Recente } from '../logica/recentes';
 import { cor } from '../tema';
 
@@ -14,7 +15,7 @@ export interface Origem { tipo: 'gps' | 'endereco' | 'mapa'; ponto: Ponto; rotul
 
 const RAIOS = [1, 2, 3, 5, 10];
 
-export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, excluidas, setExcluidas, recentes, semItens, ir, comparar }: {
+export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMercados, setMaxMercados, excluidas, setExcluidas, socios, setSocios, recentes, semItens, ir, comparar }: {
   dados: DadosPrecos;
   origem: Origem | null;
   setOrigem: (o: Origem) => void;
@@ -23,6 +24,8 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   maxMercados: number;
   setMaxMercados: (n: number) => void;
   excluidas: string[];
+  socios: string[];
+  setSocios: (r: string[]) => void;
   setExcluidas: (ids: string[]) => void;
   recentes: Recente[];
   semItens: boolean;
@@ -72,7 +75,8 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
   const lojas = origem
     ? dados.lojas.filter((l) => distanciaKm(origem.ponto, l) <= raio)
     : [];
-  const marcadas = lojas.filter((l) => !excluidas.includes(l.id));
+  const bloqueadas = semAcesso(dados.lojas, socios);
+  const marcadas = lojas.filter((l) => !excluidas.includes(l.id) && !bloqueadas.includes(l.id));
   const abertas = marcadas.filter((l) => abertaAgora(l)).length;
   const resumo = semItens ? 'Sua lista está vazia' : !origem
     ? 'Escolha o ponto de partida'
@@ -148,6 +152,8 @@ export default function Onde({ dados, origem, setOrigem, raio, setRaio, maxMerca
           origem={origem?.ponto ?? null}
           raio={raio}
           excluidas={excluidas}
+          socios={socios}
+          setSocios={setSocios}
           setExcluidas={setExcluidas}
           recentes={recentes}
         />

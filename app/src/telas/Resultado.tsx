@@ -5,6 +5,7 @@ import { quando } from '../dados/fonte';
 import { NOME_REDE, type DadosPrecos, type Loja } from '../dados/tipos';
 import { km, reais, type Comparacao, type Escolha, type Modo, type ResultadoLoja } from '../logica/comparar';
 import { linkPrecoErrado } from '../logica/aviso';
+import { soParaSocios } from '../logica/socios';
 import type { Divisao } from '../logica/dividir';
 import { cor } from '../tema';
 
@@ -57,6 +58,7 @@ export default function Resultado({ dados, resultado, divisao, maxMercados, modo
               <>
                 <Text style={s.secao}>Mais barato para sua lista</Text>
                 <Text style={{ fontSize: 19, fontWeight: '700', color: cor.texto }}>{melhor.loja.nome}</Text>
+                {soParaSocios(melhor.loja) && <Selo texto="Só sócios" tipo="cinza" />}
                 <Text style={{ fontSize: 36, fontWeight: '700', color: cor.verde, lineHeight: 42 }}>{reais(melhor.total)}</Text>
                 <Text style={{ fontSize: 13, color: cor.suave }}>
                   {km(melhor.distanciaKm)} · {melhor.encontrados} de {itens.length} itens com preço
@@ -243,7 +245,10 @@ function LinhaLoja({ l, n, total, melhor, comoChegar, maior, base }: {
     >
       <SeloRede rede={l.loja.rede} />
       <View style={{ gap: 2, flex: 1 }}>
-        <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>{l.loja.nome}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <Text style={{ fontSize: 15, fontWeight: '600', color: cor.texto }}>{l.loja.nome}</Text>
+          {soParaSocios(l.loja) && <Selo texto="Só sócios" tipo="cinza" />}
+        </View>
         <Text style={{ fontSize: 12, color: cor.suave }}>{km(l.distanciaKm)} · {l.encontrados}/{total} itens · Como chegar ›</Text>
         <View style={{ height: 6, borderRadius: 3, backgroundColor: cor.divisor, marginTop: 4, overflow: 'hidden' }}>
           <View style={{ width: `${Math.max(8, (l.total / maior) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: melhor ? cor.verde : '#9AA6A0' }} />
