@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text as RNText, TextInput as RNTextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { amareloMoeda, marca, verdeMarca } from './marca';
 import { cor, fonte, fontePara, fonteTitulo } from './tema';
 
 /** Texto com a fonte do app: troca o fontWeight pela fonte Outfit do mesmo peso (no Android o peso sozinho não funciona). */
@@ -181,15 +182,16 @@ export function Abas({ atual, ir }: { atual: AbaApp; ir: (a: AbaApp) => void }) 
   );
 }
 
-/** Marca: etiqueta de preço com ✓ (o mesmo desenho do ícone) + "cotei". */
+/** Marca: o nome "cotei" com a moedinha amarela no pingo do "i" (o mesmo desenho do ícone). */
 export function Logo({ tamanho = 28 }: { tamanho?: number }) {
+  const alt = tamanho * 1.05;
+  const larg = (marca.largura / marca.altura) * alt;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} accessibilityRole="header" accessibilityLabel="Cotei">
-      <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24">
-        <Path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" stroke={cor.verde} strokeWidth={2} strokeLinejoin="round" fill="none" />
-        <Path d="m7.5 9.5 2 2 4-4" stroke={cor.verde} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <View accessible accessibilityRole="header" accessibilityLabel="Cotei">
+      <Svg width={larg} height={alt} viewBox={marca.viewBox}>
+        <Path d={marca.d} fill={verdeMarca} />
+        <Circle cx={marca.moeda.cx} cy={marca.moeda.cy} r={marca.moeda.r} fill={amareloMoeda} />
       </Svg>
-      <Text style={{ fontFamily: fonteTitulo, fontSize: tamanho, color: cor.verde, letterSpacing: -0.3 }}>Cotei</Text>
     </View>
   );
 }

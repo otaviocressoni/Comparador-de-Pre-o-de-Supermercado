@@ -4,7 +4,8 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, View } from 'react-native';
+import { BackHandler, Linking, View } from 'react-native';
+import Abertura from './src/Abertura';
 import { atualizar, carregarLocal } from './src/dados/fonte';
 import type { DadosPrecos, Loja } from './src/dados/tipos';
 import { comparar, prepararProdutos, type Modo } from './src/logica/comparar';
@@ -41,6 +42,8 @@ export default function App() {
   const [recentes, setRecentesEstado] = useState<Recente[]>([]);
   const [ultima, setUltima] = useState<Ultima | null>(null);
   const [pronto, setPronto] = useState(false);
+  /** Mostra a abertura animada (só ao abrir o app). */
+  const [abrindo, setAbrindo] = useState(true);
   const [fontes] = useFonts({
     Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold,
   });
@@ -129,17 +132,15 @@ export default function App() {
     AsyncStorage.setItem(CHAVE_ULTIMA, JSON.stringify(u)).catch(() => {});
   }, [vencedora?.loja.id, vencedora?.total, modo]);
 
-  if (!dados || !pronto || !fontes) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cor.fundo }}>
-        <ActivityIndicator color={cor.verde} size="large" />
-      </View>
-    );
-  }
+  const carregado = !!dados && pronto && !!fontes;
+  const abertura = abrindo && <Abertura key="abertura" pronto={carregado} aoTerminar={() => setAbrindo(false)} />;
+
+  // Mesmo View raiz nos dois casos (e a abertura com key), para a animação não recomeçar quando o app fica pronto.
+  if (!carregado) return <View style={{ flex: 1, backgroundColor: cor.fundo }}>{abertura}</View>;
 
   return (
     <View style={{ flex: 1, backgroundColor: cor.fundo }}>
-      <StatusBar style="dark" />
+      <StatusBar style={abrindo ? 'light' : 'dark'} />
       {tela === 'lista' && (
         <Lista
           texto={texto}
@@ -186,6 +187,7 @@ export default function App() {
           voltar={() => setTela('onde')}
         />
       )}
+      {abertura}
     </View>
   );
 }
