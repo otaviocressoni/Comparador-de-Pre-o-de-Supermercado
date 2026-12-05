@@ -6,6 +6,7 @@ import { acharItem, comparar, prepararProdutos } from '../src/logica/comparar.ts
 import { abertaAgora, distanciaKm } from '../src/logica/local.ts';
 import { categoriaDe } from '../src/logica/categorias.ts';
 import { adicionar, descreverTamanho, semTamanho, mudarQuantidade, remover, tamanhosPara, temNaLista } from '../src/logica/itens.ts';
+import { semAcesso, soParaSocios } from '../src/logica/socios.ts';
 import { haQuantoTempo, MAX_RECENTES, registrarRecente } from '../src/logica/recentes.ts';
 import { etiquetaTamanho, lerLista, normalizar } from '../src/logica/texto.ts';
 import type { DadosPrecos, Loja } from '../src/dados/tipos.ts';
@@ -183,4 +184,11 @@ test('categoria de cada item', () => {
 test('tamanhos sugeridos para uma busca', () => {
   assert.deepEqual(tamanhosPara('arroz', produtos), ['g1000', 'g5000']);
   assert.deepEqual(tamanhosPara('arroz 5kg', produtos), []);
+});
+
+test('mercado só para sócios fica de fora para quem não é sócio', () => {
+  const sams: Loja = { ...lojaB, id: 's', rede: 'sams' };
+  assert.deepEqual(semAcesso([lojaA, sams], []), ['s']);
+  assert.deepEqual(semAcesso([lojaA, sams], ['sams']), []);
+  assert.ok(soParaSocios(sams) && !soParaSocios(lojaA));
 });

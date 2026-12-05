@@ -11,6 +11,7 @@ import { comparar, prepararProdutos, type Modo } from './src/logica/comparar';
 import { melhorDivisao } from './src/logica/dividir';
 import type { ListaSalva } from './src/logica/listas';
 import { linkComoChegar } from './src/logica/local';
+import { semAcesso } from './src/logica/socios';
 import { registrarRecente, type Recente } from './src/logica/recentes';
 import { lerLista } from './src/logica/texto';
 import { cor } from './src/tema';
@@ -35,6 +36,8 @@ export default function App() {
   const [listas, setListasEstado] = useState<ListaSalva[]>([]);
   const [modo, setModo] = useState<Modo>('loja');
   const [excluidas, setExcluidas] = useState<string[]>([]);
+  /** Redes de assinatura das quais a pessoa é sócia (ex.: 'sams'). */
+  const [socios, setSocios] = useState<string[]>([]);
   const [recentes, setRecentesEstado] = useState<Recente[]>([]);
   const [ultima, setUltima] = useState<Ultima | null>(null);
   const [pronto, setPronto] = useState(false);
@@ -54,6 +57,7 @@ export default function App() {
         if (typeof salvo.raio === 'number') setRaio(salvo.raio);
         if (typeof salvo.maxMercados === 'number') setMaxMercados(salvo.maxMercados);
         if (Array.isArray(salvo.excluidas)) setExcluidas(salvo.excluidas);
+        if (Array.isArray(salvo.socios)) setSocios(salvo.socios);
         const rs = JSON.parse((await AsyncStorage.getItem(CHAVE_RECENTES)) ?? '[]');
         if (Array.isArray(rs)) setRecentesEstado(rs);
         const ul = JSON.parse((await AsyncStorage.getItem(CHAVE_ULTIMA)) ?? 'null');
@@ -69,8 +73,8 @@ export default function App() {
 
   // Guarda a lista e o local no celular (funciona sem internet na próxima vez).
   useEffect(() => {
-    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify({ texto, origem, raio, maxMercados, excluidas })).catch(() => {});
-  }, [pronto, texto, origem, raio, maxMercados, excluidas]);
+    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify({ texto, origem, raio, maxMercados, excluidas, socios })).catch(() => {});
+  }, [pronto, texto, origem, raio, maxMercados, excluidas, socios]);
 
   function setListas(l: ListaSalva[]) {
     setListasEstado(l);
@@ -104,8 +108,8 @@ export default function App() {
   const produtos = useMemo(() => (dados ? prepararProdutos(dados) : []), [dados]);
   const resultado = useMemo(() => {
     if (tela !== 'resultado' || !dados || !origem) return null;
-    return comparar(lerLista(texto), dados, produtos, origem.ponto, raio, { modo, excluir: excluidas });
-  }, [tela, dados, produtos, origem, raio, texto, modo, excluidas]);
+    return comparar(lerLista(texto), dados, produtos, origem.ponto, raio, { modo, excluir: [...excluidas, ...semAcesso(dados.lojas, socios)] });
+  }, [tela, dados, produtos, origem, raio, texto, modo, excluidas, socios]);
   // Sempre calcula a divisão em até 3 mercados, para mostrar a economia mesmo escolhendo "Só 1".
   const divisao = useMemo(
     () => (resultado && origem ? melhorDivisao(resultado, origem.ponto, Math.max(maxMercados, 2)) : null),
@@ -161,6 +165,8 @@ export default function App() {
           maxMercados={maxMercados}
           setMaxMercados={setMaxMercados}
           excluidas={excluidas}
+          socios={socios}
+          setSocios={setSocios}
           setExcluidas={setExcluidas}
           recentes={recentes}
           semItens={!texto.trim()}
