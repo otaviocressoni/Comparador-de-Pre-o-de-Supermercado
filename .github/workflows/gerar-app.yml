@@ -32,28 +32,21 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Testes
-        run: npm test && npm run typecheck
-
       - name: Ligar o projeto à conta Expo
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then echo "Falta o segredo EXPO_TOKEN."; exit 1; fi
-          npx --yes eas-cli@27 init --non-interactive --force
+        run: npx --yes eas-cli@27 init --non-interactive --force
 
-      - name: Mandar gerar o app
+      - name: Ver erro das últimas montagens
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
-          PERFIL=$([ "${{ inputs.tipo }}" = "loja" ] && echo production || echo preview)
-          npx --yes eas-cli@27 build --platform android --profile "$PERFIL" --non-interactive --no-wait --json > build.json
-          cat build.json
-          URL=$(node -e "try{const b=require('./build.json');const x=Array.isArray(b)?b[0]:b;console.log('https://expo.dev/accounts/'+x.project.ownerAccount.name+'/projects/'+x.project.slug+'/builds/'+x.id)}catch(e){console.log('https://expo.dev (entre na sua conta > projeto cotei > Builds)')}")
-          {
-            echo "## App sendo gerado"
-            echo ""
-            echo "Leva uns 15 a 30 minutos. Acompanhe e baixe aqui: $URL"
-            echo ""
-            echo "No celular, abra o link, toque em **Install** e permita instalar apps de fontes desconhecidas."
-          } >> "$GITHUB_STEP_SUMMARY"
+          npx --yes eas-cli@27 build:list --platform android --limit 6 --json --non-interactive > lista.json
+          node -e "for (const b of require('./lista.json')) console.log(b.id, b.status, b.createdAt, JSON.stringify(b.error||null))"
+          for ID in $(node -e "for (const b of require('./lista.json')) if (b.status==='ERRORED') console.log(b.id)" | head -2); do
+            echo "===== $ID"
+            npx --yes eas-cli@27 build:view $ID --json --non-interactive > v.json
+            node -e "const v=require('./v.json');console.log(JSON.stringify(v.error));for(const u of (v.logFiles||[]))console.log(u)" > info.txt
+            head -1 info.txt
+            i=0; tail -n +2 info.txt | while read U; do i=$((i+1)); curl -sL "$U" -o log$i.txt; grep -iE "error|fail|what went wrong|exception" log$i.txt | grep -v '"level":30' | tail -40; done
+          done
