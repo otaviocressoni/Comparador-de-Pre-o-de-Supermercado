@@ -17,7 +17,8 @@ Respeitam o robots.txt de cada site e fazem pausas entre pedidos.
 ## Como roda
 
 - Todo dia às 03:00 (Brasília), o GitHub roda `.github/workflows/coleta-diaria.yml` com todas as redes menos o Atacadão.
-- Às 15:00 roda só o Atacadão, com 20 s de pausa entre buscas (o site recusa pedidos rápidos).
+- O Atacadão saiu da agenda: o site recusa os pedidos vindos do GitHub mesmo com 20 s de pausa
+  (0 preços em 05/12/2026). Dá para tentar na mão pela aba Actions (campo de redes: atacadao).
 - Com o repositório público (minutos grátis ilimitados), a coleta é ampla: ~250 termos de busca,
   2 páginas por termo e 2.500 produtos do Tenda por noite. Se o repositório voltar a ser privado,
   ela volta sozinha para a versão enxuta (60 termos, 800 do Tenda), para caber nos 2.000 min/mês.
